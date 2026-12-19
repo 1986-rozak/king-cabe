@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="meta-theme-color" content="#14532D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="King cabe">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>King cabe — Asisten Budidaya Cabai</title>
+<style>
+  :root {
+    --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
+    --seg-bg: #E7ECE8; --input-bg: #FFFFFF; --header-bg: #14532D;
+    --green: #14532D; --green-btn: #14532D; --green-2: #166534;
+    --green-soft: #E8F5E9; --green-txt: #14532D;
+    --red: #C81E1E; --red-soft: #FDECEC; --red-txt: #7F1D1D;
+    --gold: #D97706; --gold-soft: #FEF3C7; --gold-txt: #92400E;
+    --gray-soft: #ECEFF1; --gray-txt: #455A64;
+    --text: #1A241E; --muted: #5C6B62; --border: #DCE3DD;
+    --chart-bg: #F8FAF8; --chart-bar: #166534; --chart-txt: #1A241E; --chart-axis: #5C6B62;
+    --nav-bg: #FFFFFF; --shadow: rgba(0,0,0,.05); --modal-bg: #FFFFFF;
+    --bubble-ai: #F1F5F2; --bubble-user: #14532D; --bubble-user-txt: #FFFFFF;
+    --nav-h: 64px; --header-h: 56px; --radius: 14px;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0E1511; --card: #16211B; --surface: #1C2A22; --item-bg: #1A261F;
+    --seg-bg: #1F2E25; --input-bg: #111A15; --header-bg: #0B2616;
+    --green: #86EFAC; --green-btn: #166534; --green-2: #4ADE80;
+    --green-soft: #1B3B28; --green-txt: #86EFAC;
+    --red: #EF4444; --red-soft: #3B1818; --red-txt: #FCA5A5;
+    --gold: #D97706; --gold-soft: #3D2B0D; --gold-txt: #FCD34D;
+    --gray-soft: #24302A; --gray-txt: #B8C7BD;
+    --text: #EAF2EC; --muted: #9BB0A3; --border: #2A3D32;
+    --chart-bg: #111A15; --chart-bar: #22C55E; --chart-txt: #EAF2EC; --chart-axis: #9BB0A3;
+    --nav-bg: #121B16; --shadow: rgba(0,0,0,.35); --modal-bg: #16211B;
+    --bubble-ai: #203027; --bubble-user: #166534; --bubble-user-txt: #F0FDF4;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45;
+    padding-top: var(--header-h);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);
+    transition: background .18s, color .18s;
+  }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    background: var(--header-bg); color: #fff; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; box-shadow: 0 2px 8px rgba(0,0,0,.22); gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, #C81E1E, #991B1B);
+    border: 1.5px solid #F59E0B; display: grid; place-items: center; font-size: 16px;
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; line-height: 1.1; white-space: nowrap; }
+  .brand small { display: block; font-size: 10px; color: #FDE68A; font-weight: 500; white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .net-pill {
+    font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+    background: #166534; color: #DCFCE7; border: 1px solid rgba(255,255,255,.22);
+  }
+  .net-pill.off { background: #7F1D1D; color: #FEE2E2; }
+  .icon-btn {
+    min-width: 38px; min-height: 38px; border: none; border-radius: 10px;
+    background: rgba(255,255,255,.14); color: #fff; font-size: 17px;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--green);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 10px;
+  }
+  .stat label { display: block; font-size: 11px; color: var(--muted); }
+  .stat b { font-size: 14.5px; color: var(--text); word-break: break-word; }
+  .stat.green b { color: var(--green-2); }
+  .stat.red b { color: var(--red-txt); }
+  .stat.gold b { color: var(--gold-txt); }
+  label.fld { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; min-height: 42px; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 14px; font-family: inherit;
+    background: var(--input-bg); color: var(--text);
+  }
+  textarea { min-height: 68px; resize: vertical; }
+  input[type=checkbox] { width: 20px; height: 20px; min-height: 20px; accent-color: var(--green-btn); flex-shrink: 0; }
+  .btn {
+    min-height: 42px; border: none; border-radius: 10px; padding: 8px 12px;
+    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center;
+  }
+  .btn:disabled { opacity: .55; }
+  .btn-primary { background: var(--green-btn); color: #fff; }
+  .btn-red { background: #C81E1E; color: #fff; }
+  .btn-gold { background: #D97706; color: #fff; }
+  .btn-soft { background: var(--green-soft); color: var(--green-txt); }
+  .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--seg-bg); padding: 4px; border-radius: 12px; margin-bottom: 12px;
+  }
+  .seg-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg button {
+    min-height: 36px; border: none; border-radius: 9px; font-size: 12px;
+    font-weight: 700; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .seg button.active { background: var(--card); color: var(--green); box-shadow: 0 1px 3px var(--shadow); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; min-height: 35px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--green-btn); color: #fff; border-color: var(--green-btn); }
+  .chip.warn.active { background: #D97706; border-color: #D97706; color: #fff; }
+  .badge {
+    display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+    border-radius: 999px; background: var(--green-soft); color: var(--green-txt);
+  }
+  .badge.red { background: var(--red-soft); color: var(--red-txt); }
+  .badge.gold { background: var(--gold-soft); color: var(--gold-txt); }
+  .badge.gray { background: var(--gray-soft); color: var(--gray-txt); }
+  .alert {
+    padding: 10px 12px; border-radius: 11px; font-size: 12.5px; margin-bottom: 10px;
+    border-left: 4px solid #D97706; background: var(--gold-soft); color: var(--gold-txt);
+  }
+  .alert.danger { border-left-color: #DC2626; background: var(--red-soft); color: var(--red-txt); }
+  .alert.ok { border-left-color: #16A34A; background: var(--green-soft); color: var(--green-txt); }
+  .prog-wrap { height: 8px; background: var(--seg-bg); border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .prog-bar { height: 100%; background: linear-gradient(90deg, #16A34A, #F59E0B); }
+  .item {
+    border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+    margin-bottom: 8px; background: var(--item-bg);
+  }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .done-txt { text-decoration: line-through; color: var(--muted); }
+  .mix-step { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .mix-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--green-btn); color: #fff;
+    font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+  }
+  /* Photo Logbook */
+  .photo-card { display: flex; gap: 10px; align-items: flex-start; }
+  .photo-thumb {
+    width: 82px; height: 82px; border-radius: 10px; object-fit: cover;
+    background: var(--seg-bg); border: 1px solid var(--border); flex-shrink: 0; cursor: pointer;
+  }
+  .photo-preview-box {
+    width: 100%; min-height: 145px; border: 1.5px dashed var(--border);
+    border-radius: 12px; background: var(--surface); display: grid; place-items: center;
+    overflow: hidden; margin-bottom: 8px; padding: 6px; text-align: center;
+  }
+  .photo-preview-box img { max-width: 100%; max-height: 230px; border-radius: 8px; display: block; }
+  .lightbox-img { width: 100%; max-height: 54vh; object-fit: contain; border-radius: 10px; background: #0A0F0C; }
+  .cmp-box img { width: 100%; height: 185px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border); background: var(--seg-bg); }
+  /* FAB AI */
+  .fab-ai {
+    position: fixed; right: 14px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F59E0B;
+    background: linear-gradient(135deg, #14532D, #166534); color: #fff;
+    font-size: 24px; display: grid; place-items: center; z-index: 60;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer;
+  }
+  /* Chat AI Modal */
+  .chat-sheet {
+    width: 100%; max-width: 720px; height: 90vh; height: 90dvh;
+    background: var(--modal-bg); border-radius: 18px 18px 0 0;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .chat-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+  .bubble { padding: 9px 12px; border-radius: 13px; font-size: 13.5px; line-height: 1.45; word-break: break-word; }
+  .msg-row.user .bubble { background: var(--bubble-user); color: var(--bubble-user-txt); border-bottom-right-radius: 4px; }
+  .msg-row.assistant .bubble { background: var(--bubble-ai); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .chat-img { max-width: 190px; border-radius: 8px; margin-bottom: 6px; display: block; border: 1px solid rgba(255,255,255,.25); }
+  .msg-meta { font-size: 10.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 5px; align-items: center; }
+  .chat-foot {
+    border-top: 1px solid var(--border); padding: 8px 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: var(--card);
+  }
+  .chat-attach-bar {
+    display: flex; gap: 8px; align-items: center; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; font-size: 12px;
+  }
+  .chat-attach-bar img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
+  .chat-input-row { display: flex; gap: 6px; align-items: flex-end; }
+  .chat-input-row textarea { min-height: 42px; max-height: 100px; flex: 1; padding: 9px 10px; }
+  .chat-ico-btn {
+    min-width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 18px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pick-tile { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--surface); text-align: center; font-size: 10.5px; }
+  .pick-tile img { width: 100%; height: 78px; object-fit: cover; display: block; }
+  .pick-tile span { display: block; padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--nav-bg); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50;
+    box-shadow: 0 -2px 10px var(--shadow);
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+  }
+  .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+  .nav-btn.active { color: var(--red); }
+  .nav-btn.active .ico { transform: translateY(-1px); }
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal.open { display: flex; }
+  .modal.top-layer { z-index: 115; }
+  .sheet {
+    width: 100%; max-width: 720px; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+    background: var(--modal-bg); color: var(--text); border-radius: 18px 18px 0 0; padding: 16px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 18px); transform: translateX(-50%);
+    background: #142119; color: #F0FDF4; border: 1px solid #2A3D32;
+    padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    z-index: 140; display: none; max-width: 90vw; text-align: center;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+  .sep { height: 1px; background: var(--border); margin: 10px 0; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.mini th, table.mini td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.mini td.r, table.mini th.r { text-align: right; }
+  /* Print report layer (hidden on screen) */
+  #print-report { display: none; }
+  .rep-chk { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; cursor: pointer; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #FFFFFF !important; color: #111827 !important; padding: 0 !important; margin: 0 !important; }
+    .topbar, .bottom-nav, .container, .fab-ai, .modal, .toast { display: none !important; }
+    #print-report { display: block !important; width: 100%; background: #FFFFFF; color: #111827; font-size: 11px; line-height: 1.4; }
+    #print-report * { box-sizing: border-box; color-adjust: exact; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rp-head { border-bottom: 3px solid #14532D; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .rp-head h1 { margin: 0; font-size: 18px; color: #14532D; }
+    .rp-head .rp-meta { font-size: 10px; color: #4B5563; text-align: right; }
+    .rp-plot { border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+    .rp-plot-title { font-size: 14px; font-weight: 700; color: #14532D; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; margin-bottom: 8px; }
+    .rp-sec { margin-top: 10px; }
+    .rp-sec h3 { margin: 0 0 6px; font-size: 12px; color: #166534; background: #F0FDF4; padding: 4px 8px; border-left: 3px solid #166534; }
+    .rp-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .rp-kpi div { border: 1px solid #D1D5DB; border-radius: 6px; padding: 6px 8px; background: #F9FAFB; }
+    .rp-kpi label { display: block; font-size: 9.5px; color: #4B5563; }
+    .rp-kpi b { font-size: 12px; color: #111827; }
+    .rp-tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 8px; }
+    .rp-tbl th { background: #E5E7EB; color: #111827; padding: 4px 6px; border: 1px solid #D1D5DB; text-align: left; }
+    .rp-tbl td { padding: 4px 6px; border: 1px solid #D1D5DB; vertical-align: top; }
+    .rp-tbl td.r, .rp-tbl th.r { text-align: right; }
+    .rp-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rp-photo-grid.single { grid-template-columns: 1fr; }
+    .rp-case { border: 1px solid #CBD5E1; border-radius: 6px; padding: 7px; display: flex; gap: 8px; break-inside: avoid; page-break-inside: avoid; background: #FFFFFF; }
+    .rp-case img { width: 88px; height: 88px; object-fit: cover; border-radius: 4px; border: 1px solid #CBD5E1; flex-shrink: 0; }
+    .rp-case.lg img { width: 135px; height: 135px; }
+    .rp-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: #FEF3C7; color: #92400E; }
+    .rp-badge.ok { background: #DCFCE7; color: #166534; }
+    .rp-badge.bad { background: #FEE2E2; color: #991B1B; }
+    .rp-foot { margin-top: 10px; font-size: 9px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 5px; display: flex; justify-content: space-between; }
+    .rp-avoid { break-inside: avoid; page-break-inside: avoid; }
+    .rp-pb { page-break-before: always; break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">🌶️</div>
+    <div>
+      <h1>King cabe</h1>
+      <small>v1.3 • Dark Mode &amp; PDF</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="net-badge" class="net-pill">Online</span>
+    <button class="icon-btn" id="btn-theme-quick" onclick="quickToggleTheme()" title="Ganti Terang / Gelap">🌙</button>
+    <button class="icon-btn" onclick="openModal('modal-settings')" title="Data &amp; Pengaturan">⚙️</button>
+  </div>
+</header>
+
+<main class="container">
+  <section id="view-home" class="view active"></section>
+  <section id="view-sop" class="view"></section>
+  <section id="view-calc" class="view">
+    <div class="card">
+      <div class="card-title"><span>Kalkulator Semprot &amp; Kocor</span><span class="badge gold">Anti-Menggumpal</span></div>
+      <div class="chips" style="margin-bottom:10px">
+        <button class="chip" id="mode-semprot" onclick="setCalcMode('semprot')">🚿 Semprot Daun</button>
+        <button class="chip" id="mode-kocor" onclick="setCalcMode('kocor')">💧 Kocor Akar</button>
+      </div>
+      <div class="grid-2" id="calc-params"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Pilih Pupuk / Pestisida</span><button class="btn btn-soft btn-sm" onclick="openModal('modal-product')">+ Item</button></div>
+      <div id="calc-items"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Takaran &amp; Urutan Pencampuran</div>
+      <div id="calc-result"></div>
+    </div>
+  </section>
+  <section id="view-poc" class="view"></section>
+  <section id="view-doc" class="view">
+    <div class="seg">
+      <button id="subtab-diag" class="active" onclick="setDocSubTab('diag')">🩺 Diagnosa &amp; Rotasi</button>
+      <button id="subtab-photo" onclick="setDocSubTab('photo')">📸 Logbook Foto</button>
+    </div>
+    <div id="doc-panel-diag">
+      <div class="card">
+        <div class="card-title">Dokter Cabai &amp; Rotasi IRAC/FRAC</div>
+        <input type="search" id="doc-search" placeholder="Cari gejala, hama, penyakit, atau bahan aktif..." oninput="onDocSearch(this.value)" style="margin-bottom:8px">
+        <div class="chips" id="doc-filters"></div>
+      </div>
+      <div id="doc-list"></div>
+      <div class="card">
+        <div class="card-title">Riwayat Rotasi Aplikasi (Blok Aktif)</div>
+        <div id="rotation-history"></div>
+      </div>
+    </div>
+    <div id="doc-panel-photo" style="display:none">
+      <div class="card">
+        <div class="card-title"><span>Logbook Foto Gejala</span><span class="badge" id="photo-storage-badge">Memuat...</span></div>
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn btn-primary" onclick="openPhotoForm()">+ Foto Gejala Baru</button>
+          <button class="btn btn-gold" onclick="openReportModal('photo')">🖨️ Laporan PDF</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn btn-soft btn-sm" onclick="exportPhotosCSV()">📊 Ekspor CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="openReportModal('all')">📄 PDF Lengkap</button>
+        </div>
+        <input type="search" id="photo-search" placeholder="Cari dugaan penyakit, catatan, atau perlakuan..." oninput="onPhotoSearch(this.value)" style="margin-bottom:8px">
+        <div class="chips" id="photo-filters"></div>
+      </div>
+      <div id="photo-stats-bar"></div>
+      <div id="photo-list"></div>
+    </div>
+  </section>
+  <section id="view-panen" class="view"></section>
+</main>
+
+<button class="fab-ai" onclick="openChatModal()" title="Chat AI King cabe">🤖</button>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="setTab('home')"><span class="ico">🏠</span>Beranda</button>
+  <button class="nav-btn" data-tab="sop" onclick="setTab('sop')"><span class="ico">📋</span>SOP</button>
+  <button class="nav-btn" data-tab="calc" onclick="setTab('calc')"><span class="ico">🧪</span>Takar</button>
+  <button class="nav-btn" data-tab="poc" onclick="setTab('poc')"><span class="ico">🫙</span>POC</button>
+  <button class="nav-btn" data-tab="doc" onclick="setTab('doc')"><span class="ico">🩺</span>Dokter</button>
+  <button class="nav-btn" data-tab="panen" onclick="setTab('panen')"><span class="ico">📈</span>Panen</button>
+</nav>
+
+<!-- LAYER CETAK PDF -->
+<div id="print-report"></div>
+
+<!-- MODAL: SETTINGS -->
+<div class="modal" id="modal-settings" onclick="if(event.target===this)closeModal('modal-settings')">
+  <div class="sheet">
+    <div class="card-title"><span>Data &amp; Pengaturan King cabe</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-settings')">Tutup</button></div>
+
+    <div style="margin-bottom:10px">
+      <label class="fld">Tampilan / Mode Layar HP</label>
+      <div class="seg seg-3" style="margin-bottom:4px">
+        <button type="button" id="th-auto" onclick="setThemePref('auto')">⚙️ Otomatis</button>
+        <button type="button" id="th-light" onclick="setThemePref('light')">☀️ Terang</button>
+        <button type="button" id="th-dark" onclick="setThemePref('dark')">🌙 Gelap</button>
+      </div>
+      <div class="muted">Saat cetak PDF, laporan otomatis memakai latar putih A4 yang hemat tinta.</div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="card-title" style="margin-top:6px"><span>🖨️ Laporan PDF &amp; Ekspor</span></div>
+    <div class="grid-2" style="margin-bottom:10px">
+      <button class="btn btn-gold" onclick="closeModal('modal-settings');openReportModal('all')">📄 Cetak PDF Lengkap</button>
+      <button class="btn btn-soft" onclick="closeModal('modal-settings');openReportModal('econ')">📈 PDF Analisa Usaha</button>
+    </div>
+
+    <div class="sep"></div>
+    <div class="card-title" style="margin-top:6px"><span>🤖 Chat AI Hybrid (Gemini API)</span></div>
+    <div style="margin-bottom:8px">
+      <label class="fld">Mode Asisten AI</label>
+      <select id="set-ai-mode">
+        <option value="auto">Hybrid: Gemini Online + Fallback Lokal</option>
+        <option value="offline">Paksa Asisten Lokal (Offline saja)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:8px">
+      <label class="fld">Gemini API Key (tersimpan lokal, tidak ikut Backup JSON)</label>
+      <div class="row">
+        <input type="password" id="set-ai-key" placeholder="Tempel API key Google AI Studio..." style="flex:1">
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVis()">👁️</button>
+      </div>
+    </div>
+    <div style="margin-bottom:8px">
+      <label class="fld">Nama Model Gemini</label>
+      <input id="set-ai-model" placeholder="Contoh: gemini-2.5-flash">
+      <div class="muted" style="margin-top:2px">Jika muncul error model saat tes koneksi, sesuaikan dengan model aktif di Google AI Studio.</div>
+    </div>
+    <div class="grid-2" style="margin-bottom:6px">
+      <button class="btn btn-primary btn-sm" onclick="saveAISettings()">Simpan Setelan AI</button>
+      <button class="btn btn-soft btn-sm" onclick="testGeminiConnection()">🔌 Tes Koneksi</button>
+    </div>
+    <button class="btn btn-outline btn-block btn-sm" style="color:var(--red);margin-bottom:6px" onclick="clearApiKey()">Hapus API Key dari HP</button>
+    <div id="ai-test-result" class="muted" style="margin-bottom:8px"></div>
+
+    <div class="sep"></div>
+    <div class="card-title" style="margin-top:6px"><span>⚙️ Default Kebun &amp; PWA</span></div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Tangki Default (L)</label><input type="number" id="set-tank" min="1" step="0.5"></div>
+      <div><label class="fld">Populasi Default</label><input type="number" id="set-pop" min="1"></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveSettings()" style="margin-bottom:8px">Simpan Default Kebun</button>
+    <div id="btn-pwa-wrap" style="display:none;margin-bottom:8px">
+      <button class="btn btn-gold btn-block" onclick="triggerPwaInstall()">📲 Pasang King cabe ke Layar Utama</button>
+    </div>
+    <button class="btn btn-soft btn-block btn-sm" onclick="downloadPngIcons()" style="margin-bottom:4px">🎨 Unduh Ikon PNG 192 &amp; 512 (Opsional PWA)</button>
+    <div class="muted" id="pwa-status-text" style="margin-bottom:8px"></div>
+
+    <div class="sep"></div>
+    <div class="card-title" style="margin-top:6px">Cadangan &amp; Ekspor Data</div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <button class="btn btn-soft" onclick="exportJSON(false)">⬇️ JSON Ringan</button>
+      <button class="btn btn-soft" onclick="exportJSON(true)">📦 JSON + Foto</button>
+    </div>
+    <label class="btn btn-outline btn-block" style="margin-bottom:8px">⬆️ Restore Backup JSON<input type="file" accept=".json,application/json" hidden onchange="importJSON(event)"></label>
+    <div class="grid-2" style="margin-bottom:10px">
+      <button class="btn btn-gold" onclick="exportCSV()">📊 Panen &amp; Biaya</button>
+      <button class="btn btn-gold" onclick="exportPhotosCSV()">📸 Log Foto CSV</button>
+    </div>
+    <button class="btn btn-outline btn-block" style="color:var(--red)" onclick="resetDB()">Reset ke Data Awal</button>
+    <p class="muted" id="settings-storage-info" style="margin:10px 0 0"></p>
+  </div>
+</div>
+
+<!-- MODAL: CETAK / EKSPOR LAPORAN PDF -->
+<div class="modal" id="modal-report" onclick="if(event.target===this)closeModal('modal-report')">
+  <div class="sheet">
+    <div class="card-title"><span>🖨️ Buat Laporan PDF King cabe</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-report')">Tutup</button></div>
+    <div class="alert ok" style="margin-bottom:10px">Setelah menekan <b>Cetak / Simpan PDF</b>, pada pilihan printer di Chrome HP pilih <b>Simpan sebagai PDF</b> (Save as PDF). Tema laporan otomatis diubah ke putih A4 yang bersih.</div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div>
+        <label class="fld">Cakupan Blok Lahan</label>
+        <select id="rep-scope" onchange="updateReportPreviewMeta()">
+          <option value="active">Blok Aktif Saja</option>
+          <option value="all">Semua Blok Lahan</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld">Nama Pemilik / Catatan Header</label>
+        <input id="rep-owner" placeholder="Opsional (mis. Kebun Pak Budi)">
+      </div>
+    </div>
+    <div style="margin-bottom:8px">
+      <label class="fld">Bagian Laporan</label>
+      <label class="rep-chk"><input type="checkbox" id="rep-sec-econ" checked onchange="updateReportPreviewMeta()"> Analisa Usaha Panen, HPP/BEP, Grafik &amp; Tabel Biaya</label>
+      <label class="rep-chk"><input type="checkbox" id="rep-sec-photo" checked onchange="updateReportPreviewMeta()"> Laporan Kasus Foto Gejala &amp; Perlakuan</label>
+      <label class="rep-chk"><input type="checkbox" id="rep-sec-rot" checked onchange="updateReportPreviewMeta()"> Riwayat Rotasi Pestisida (IRAC/FRAC)</label>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div>
+        <label class="fld">Filter Status Foto</label>
+        <select id="rep-photo-filter" onchange="updateReportPreviewMeta()">
+          <option value="all">Semua Status</option>
+          <option value="active">Dipantau &amp; Membaik</option>
+          <option value="open">Belum Selesai (kec. Selesai)</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld">Ukuran Foto di PDF</label>
+        <select id="rep-photo-size">
+          <option value="compact">2 Kolom Hemat Kertas</option>
+          <option value="large">1 Kolom Besar &amp; Jelas</option>
+        </select>
+      </div>
+    </div>
+    <div id="rep-preview-meta" class="stat" style="margin-bottom:10px"></div>
+    <div class="grid-2">
+      <button class="btn btn-primary" onclick="executePrintReport()">🖨️ Cetak / Simpan PDF</button>
+      <button class="btn btn-gold" onclick="downloadReportHTML()">⬇️ Unduh Laporan HTML</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Tip: Jika menu cetak di aplikasi viewer HP tidak muncul, pakai <b>Unduh Laporan HTML</b> lalu buka file tersebut di Chrome untuk menyimpan PDF atau dibagikan via WhatsApp.</p>
+  </div>
+</div>
+
+<!-- MODAL: TAMBAH LAHAN -->
+<div class="modal" id="modal-plot" onclick="if(event.target===this)closeModal('modal-plot')">
+  <div class="sheet">
+    <div class="card-title"><span>Tambah Blok / Lahan Baru</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-plot')">Tutup</button></div>
+    <div style="margin-bottom:8px"><label class="fld">Nama Blok</label><input id="pl-name" placeholder="Contoh: Blok B - Belakang Rumah"></div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Jenis Cabai</label><select id="pl-var"><option>Cabai Rawit Merah</option><option>Cabai Merah Keriting</option><option>Cabai Merah Besar</option><option>Cabai Rawit Hijau</option></select></div>
+      <div><label class="fld">Sistem Tanam</label><select id="pl-sys"><option>Lahan Mulsa</option><option>Lahan Non-Mulsa</option><option>Polybag</option><option>Hidroponik</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Populasi (Pohon)</label><input type="number" id="pl-pop" value="500" min="1"></div>
+      <div><label class="fld">Tgl Pindah Tanam (0 HST)</label><input type="date" id="pl-date"></div>
+    </div>
+    <div style="margin-bottom:10px"><label class="fld">Catatan Jarak Tanam / Lokasi</label><input id="pl-note" placeholder="Contoh: Jarak 50x60 cm, double row"></div>
+    <button class="btn btn-primary btn-block" onclick="addPlot()">Simpan Lahan</button>
+  </div>
+</div>
+
+<!-- MODAL: TAMBAH PRODUK -->
+<div class="modal" id="modal-product" onclick="if(event.target===this)closeModal('modal-product')">
+  <div class="sheet">
+    <div class="card-title"><span>Tambah Pupuk / Pestisida Custom</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-product')">Tutup</button></div>
+    <div style="margin-bottom:8px"><label class="fld">Nama Produk</label><input id="pr-name" placeholder="Contoh: Kalsium Boron Cair"></div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Kategori</label><select id="pr-type"><option value="pupuk">Pupuk</option><option value="organik">Organik/POC</option><option value="insektisida">Insektisida</option><option value="fungisida">Fungisida</option><option value="perekat">Perekat</option></select></div>
+      <div><label class="fld">Formulasi (Urutan Mix)</label><select id="pr-form"><option>WP</option><option>WDG</option><option>SP</option><option>SC</option><option>SL</option><option>EC</option><option>CAIR</option><option>PEREKAT</option></select></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:8px">
+      <div><label class="fld">Dosis / L</label><input type="number" id="pr-dose" step="0.1" value="1"></div>
+      <div><label class="fld">Satuan</label><select id="pr-unit"><option>ml</option><option>g</option></select></div>
+      <div><label class="fld">IRAC/FRAC</label><input id="pr-group" placeholder="-"></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px">
+      <div><label class="fld">PHI (Hari)</label><input type="number" id="pr-phi" value="0" min="0"></div>
+      <div><label class="fld">Catatan Singkat</label><input id="pr-note" placeholder="Sesuai label kemasan"></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="addCustomProduct()">Tambahkan ke Katalog</button>
+  </div>
+</div>
+
+<!-- MODAL: FORM FOTO GEJALA -->
+<div class="modal top-layer" id="modal-photo-form" onclick="if(event.target===this)closeModal('modal-photo-form')">
+  <div class="sheet">
+    <div class="card-title"><span id="pf-title">Catat Foto Gejala Baru</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-photo-form')">Tutup</button></div>
+    <div id="pf-followup-banner" style="display:none"></div>
+    <div id="pf-capture-area">
+      <div class="photo-preview-box" id="pf-preview"><div class="muted">Pilih Kamera atau Galeri. Foto dikompresi otomatis agar hemat memori HP.</div></div>
+      <div id="pf-comp-info" class="muted" style="margin-bottom:8px;text-align:center;font-weight:600"></div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <label class="btn btn-primary" style="margin:0">📸 Ambil Foto<input type="file" accept="image/*" capture="environment" hidden onchange="onPhotoFileSelected(event)"></label>
+        <label class="btn btn-soft" style="margin:0">🖼️ Pilih Galeri<input type="file" accept="image/*" hidden onchange="onPhotoFileSelected(event)"></label>
+      </div>
+      <div class="row-wrap" style="margin-bottom:10px">
+        <span class="muted" style="font-weight:700">Kompresi:</span>
+        <button type="button" class="chip" id="q-std" onclick="setPhotoQuality('std')">Standar (900px)</button>
+        <button type="button" class="chip" id="q-eco" onclick="setPhotoQuality('eco')">Hemat (640px)</button>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Tanggal Foto</label><input type="date" id="pf-date"></div>
+      <div><label class="fld">Bagian Tanaman</label><select id="pf-part"><option value="pucuk">Pucuk</option><option value="daun">Daun</option><option value="batang">Batang</option><option value="akar">Akar</option><option value="buah">Buah</option><option value="seluruh">Seluruh Tanaman</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Dugaan Masalah</label><select id="pf-diag"></select></div>
+      <div><label class="fld">Tingkat Keparahan</label><select id="pf-sev"><option value="Ringan">Ringan</option><option value="Sedang">Sedang</option><option value="Berat">Berat</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><label class="fld">Status Pemantauan</label><select id="pf-status"><option value="Dipantau">Dipantau</option><option value="Membaik">Membaik</option><option value="Selesai">Selesai</option><option value="Cabut">Cabut / Musnahkan</option></select></div>
+      <div><label class="fld">Lokasi / Bedeng</label><input id="pf-spot" placeholder="Contoh: Bedeng 3 utara"></div>
+    </div>
+    <div style="margin-bottom:8px"><label class="fld">Tindakan / Perlakuan</label><input id="pf-action" placeholder="Contoh: Semprot Abamectin 0,5 ml/L + perekat"></div>
+    <div style="margin-bottom:10px"><label class="fld">Catatan Gejala</label><textarea id="pf-note" placeholder="Contoh: Daun muda mengeriting ke atas..."></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="savePhotoEntry()">💾 Simpan ke Logbook Foto</button>
+  </div>
+</div>
+
+<!-- MODAL: LIGHTBOX & BANDING -->
+<div class="modal" id="modal-photo-view" onclick="if(event.target===this)closeModal('modal-photo-view')"><div class="sheet" id="pv-content"></div></div>
+<div class="modal top-layer" id="modal-compare" onclick="if(event.target===this)closeModal('modal-compare')"><div class="sheet" id="cmp-content"></div></div>
+
+<!-- MODAL: CHAT AI HYBRID -->
+<div class="modal" id="modal-ai" onclick="if(event.target===this)closeModal('modal-ai')">
+  <div class="chat-sheet">
+    <div class="chat-head">
+      <div style="min-width:0">
+        <b style="color:var(--green);font-size:15px">🤖 Asisten AI King cabe</b><br>
+        <span class="badge gold" id="ai-mode-badge">Memuat...</span>
+      </div>
+      <div class="row" style="gap:5px">
+        <button class="btn btn-outline btn-sm" onclick="clearChatHistory()" title="Hapus riwayat">🗑️</button>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-ai')">Tutup</button>
+      </div>
+    </div>
+    <div id="chat-key-hint" class="alert" style="margin:8px 10px 0;display:none;font-size:11.5px">
+      API key Gemini belum diisi, sehingga aktif <b>Asisten Lokal Offline</b>. Isi API key di ikon ⚙️ untuk analisa foto &amp; obrolan bebas online.
+    </div>
+    <div class="chat-msgs" id="chat-messages"></div>
+    <div class="chat-foot">
+      <div class="chips" style="margin-bottom:6px">
+        <button class="chip" onclick="sendQuickPrompt('Apa agenda SOP hari ini?')">📋 Agenda</button>
+        <button class="chip" onclick="sendQuickPrompt('Risiko cuaca sekarang dan pencegahannya')">🌧️ Risiko Cuaca</button>
+        <button class="chip" onclick="sendQuickPrompt('Cek rotasi IRAC/FRAC terakhir saya')">🔄 Cek Rotasi</button>
+        <button class="chip" onclick="sendQuickPrompt('Evaluasi modal, HPP, dan BEP blok aktif')">💰 Evaluasi HPP</button>
+        <button class="chip" onclick="sendQuickPrompt('Tampilkan resep asam amino cair dan status fermentasi')">🫙 Asam Amino</button>
+        <button class="chip" onclick="sendQuickPrompt('Urutan campur tangki yang aman')">🧪 Urutan Mix</button>
+      </div>
+      <div id="chat-attach-preview" class="chat-attach-bar" style="display:none"></div>
+      <div class="chat-input-row">
+        <label class="chat-ico-btn" title="Kamera / Galeri">📸<input type="file" accept="image/*" hidden onchange="onChatPhotoPicked(event)"></label>
+        <button class="chat-ico-btn" onclick="openPickLogPhoto()" title="Pilih dari Logbook Foto">🗂️</button>
+        <textarea id="chat-input" rows="1" placeholder="Tanya perawatan, gejala, atau analisa usaha..." onkeydown="onChatKeydown(event)"></textarea>
+        <button class="btn btn-primary" id="chat-send-btn" onclick="sendChatMessage()" style="min-height:42px;padding:0 14px">Kirim</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PILIH FOTO DARI LOGBOOK -->
+<div class="modal top-layer" id="modal-pick-logphoto" onclick="if(event.target===this)closeModal('modal-pick-logphoto')">
+  <div class="sheet">
+    <div class="card-title"><span>Pilih Foto dari Logbook</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-pick-logphoto')">Tutup</button></div>
+    <div id="pick-logphoto-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY = 'king_cabe_v1';
+const AI_KEY_STORAGE = 'king_cabe_gemini_key';
+const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
+const PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2A3D32"/><text x="60" y="64" font-size="13" text-anchor="middle" fill="#D1DDD5" font-family="sans-serif">Foto</text></svg>');
+
+const todayISO = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+const isoOffset = days => {
+  const d = new Date(); d.setDate(d.getDate() + days);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+const diffDays = (fromISO, toISO = todayISO()) =>
+  Math.round((new Date(toISO + 'T00:00:00') - new Date(fromISO + 'T00:00:00')) / 86400000);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtRp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const fmtNum = (n, d = 1) => Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: d });
+const fmtSize = kb => kb >= 1024 ? fmtNum(kb / 1024, 2) + ' MB' : fmtNum(kb, 0) + ' KB';
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 8);
+const getAiKey = () => { try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; } };
+const setAiKey = k => { try { const v = (k || '').trim(); if (v) localStorage.setItem(AI_KEY_STORAGE, v); else localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {} };
+
+/* ====== HYBRID PHOTO STORAGE (IndexedDB + Fallback) ====== */
+const PhotoDB = {
+  db: null, ready: false, mode: 'init', cache: {},
+  async init() {
+    if (this.mode !== 'init') return this.ready;
+    if (!window.indexedDB) { this.mode = 'inline'; return false; }
+    try {
+      this.db = await new Promise((res, rej) => {
+        const req = indexedDB.open('king_cabe_media_v1', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('photos')) req.result.createObjectStore('photos', { keyPath: 'id' }); };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+      this.mode = 'idb'; this.ready = true; return true;
+    } catch (e) { this.mode = 'inline'; this.ready = false; return false; }
+  },
+  async put(id, dataUrl) {
+    this.cache[id] = dataUrl;
+    await this.init();
+    if (!this.ready) return 'inline';
+    try {
+      await new Promise((res, rej) => {
+        const tx = this.db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').put({ id, dataUrl });
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+      return 'idb';
+    } catch (e) { this.mode = 'inline'; this.ready = false; return 'inline'; }
+  },
+  async get(id) {
+    if (this.cache[id]) return this.cache[id];
+    const meta = db.photoLogs.find(p => p.id === id);
+    if (meta && meta.inlineDataUrl) { this.cache[id] = meta.inlineDataUrl; return meta.inlineDataUrl; }
+    await this.init();
+    if (!this.ready) return null;
+    try {
+      const rec = await new Promise((res, rej) => {
+        const tx = this.db.transaction('photos', 'readonly');
+        const req = tx.objectStore('photos').get(id);
+        req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+      });
+      if (rec && rec.dataUrl) { this.cache[id] = rec.dataUrl; return rec.dataUrl; }
+      return null;
+    } catch (e) { return null; }
+  },
+  async remove(id) {
+    delete this.cache[id];
+    await this.init();
+    if (!this.ready) return;
+    try {
+      await new Promise((res, rej) => {
+        const tx = this.db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').delete(id);
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {}
+  },
+  async clear() {
+    this.cache = {};
+    await this.init();
+    if (!this.ready) return;
+    try {
+      await new Promise((res, rej) => {
+        const tx = this.db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').clear();
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {}
+  }
+};
+
+function createDefaultDB() {
+  return {
+    meta: { appName: 'King cabe', version: '1.3.0', updatedAt: todayISO() },
+    settings: {
+      defaultTankL: 16, defaultPop: 1000, weather: 'cerah', activePlotId: 'p1',
+      photoQuality: 'std', theme: 'auto', aiMode: 'auto', aiModel: DEFAULT_AI_MODEL
+    },
+    plots: [
+      { id: 'p1', name: 'Blok A - Utama', variety: 'Cabai Rawit Merah', system: 'Lahan Mulsa', population: 1000, startDate: isoOffset(-25), notes: 'Bedengan 1 m, jarak 50x60 cm (contoh awal)' }
+    ],
+    sopPhases: [
+      { id: 'olah', name: 'Olah Tanah', hstMin: -14, hstMax: -1, hara: 'Ca, Mg (Dolomit), Asam Humat, P dasar', tasks: [
+        { id: 't_o1', hst: -14, title: 'Cek pH tanah & pengapuran dolomit', detail: 'Target pH 6,0–6,8 agar penyerapan NPK maksimal.' },
+        { id: 't_o2', hst: -10, title: 'Pupuk dasar organik & Trichoderma', detail: 'Kompos matang + agens hayati untuk tekan layu fusarium.' },
+        { id: 't_o3', hst: -3, title: 'Tutup mulsa & buat lubang tanam', detail: 'Biarkan gas tanah menguap sebelum pindah tanam.' }
+      ]},
+      { id: 'semai', name: 'Semai', hstMin: -28, hstMax: -1, hara: 'N ringan, P akar, Mikro', tasks: [
+        { id: 't_s1', hst: -28, title: 'Rendam benih & semai di tray', detail: 'Media steril cocopeat + kompos halus (1:1).' },
+        { id: 't_s2', hst: -14, title: 'Kocor nutrisi starter ringan', detail: 'Asam amino/POC dosis setengah untuk pacu akar serabut.' },
+        { id: 't_s3', hst: -5, title: 'Pengerasan bibit (adaptasi matahari)', detail: 'Kenalkan sinar matahari pagi bertahap sebelum pindah tanam.' }
+      ]},
+      { id: 'veg', name: 'Vegetatif', hstMin: 0, hstMax: 30, hara: 'N tinggi, P, Ca, Asam Amino', tasks: [
+        { id: 't_v1', hst: 0, title: 'Pindah tanam sore hari & siram lembap', detail: 'Pilih bibit sehat 4–5 daun sejati.' },
+        { id: 't_v2', hst: 7, title: 'Kocor 1: Adaptasi & pacu akar', detail: 'NPK seimbang dosis ringan + asam humat.' },
+        { id: 't_v3', hst: 15, title: 'Kocor 2 & pantau hama vektor', detail: 'Waspada thrips/kutu kebul pembawa virus kuning.' },
+        { id: 't_v4', hst: 25, title: 'Pewiwilan tunas air & pasang ajir', detail: 'Fokus nutrisi ke batang utama & percabangan Y.' }
+      ]},
+      { id: 'gen', name: 'Pembungaan', hstMin: 31, hstMax: 65, hara: 'P, K, Ca, Boron (B)', tasks: [
+        { id: 't_g1', hst: 35, title: 'Transisi ke pupuk P & K (MKP / KNO3 Putih)', detail: 'Kurangi N berlebih supaya bunga tidak mudah rontok.' },
+        { id: 't_g2', hst: 42, title: 'Aplikasi Ca + Boron tipis', detail: 'Kuatkan tangkai bunga & cegah busuk ujung buah.' },
+        { id: 't_g3', hst: 52, title: 'Proteksi preventif patek & lalat buah', detail: 'Pasang perangkap atraktan di pinggir lahan.' }
+      ]},
+      { id: 'panen', name: 'Panen Raya', hstMin: 66, hstMax: 150, hara: 'K tinggi, Ca, Mg, Asam Amino', tasks: [
+        { id: 't_p1', hst: 70, title: 'Petikan perdana & cek harga pasar', detail: 'Catat bobot dan harga di menu Panen untuk pantau HPP.' },
+        { id: 't_p2', hst: 85, title: 'Kocor pemeliharaan rutin tiap 7–10 hari', detail: 'Jaga ukuran, warna, dan bobot buah tetap seragam.' },
+        { id: 't_p3', hst: 100, title: 'Sanitasi buah busuk/patek', detail: 'Buang jauh dari lahan agar spora tidak menyebar.' }
+      ]},
+      { id: 'regrow', name: 'Regrowing', hstMin: 151, hstMax: 240, hara: 'N + P + Ca + Organik Cair', tasks: [
+        { id: 't_r1', hst: 155, title: 'Pemangkasan cabang tua / sakit', detail: 'Buka sirkulasi udara tajuk dan rangsang tunas baru.' },
+        { id: 't_r2', hst: 162, title: 'Pemulihan akar (asam humat + asam amino)', detail: 'Kembalikan vitalitas tanaman sebelum pembungaan ke-2.' }
+      ]}
+    ],
+    sopLogs: {},
+    products: [
+      { id: 'pp1', name: 'NPK 16-16-16', type: 'pupuk', formulation: 'SL', dosePerLiter: 5, unit: 'g', groupCode: '-', phiDays: 0, note: 'Patokan kocor vegetatif' },
+      { id: 'pp2', name: 'KNO3 Merah', type: 'pupuk', formulation: 'SL', dosePerLiter: 3, unit: 'g', groupCode: '-', phiDays: 0, note: 'Fase awal & cabang' },
+      { id: 'pp3', name: 'KNO3 Putih', type: 'pupuk', formulation: 'SL', dosePerLiter: 4, unit: 'g', groupCode: '-', phiDays: 0, note: 'Pembungaan & buah' },
+      { id: 'pp4', name: 'MKP (Fosfat-Kalium)', type: 'pupuk', formulation: 'SL', dosePerLiter: 2.5, unit: 'g', groupCode: '-', phiDays: 0, note: 'Jangan campur CaNO3' },
+      { id: 'pp5', name: 'CaNO3 (Kalsium Nitrat)', type: 'pupuk', formulation: 'SL', dosePerLiter: 3, unit: 'g', groupCode: '-', phiDays: 0, note: 'Jangan campur MKP/NPK' },
+      { id: 'pp6', name: 'Asam Humat', type: 'pupuk', formulation: 'WP', dosePerLiter: 1.5, unit: 'g', groupCode: '-', phiDays: 0, note: 'Pembenah tanah/kocor' },
+      { id: 'pp7', name: 'Pupuk Mikro Majemuk', type: 'pupuk', formulation: 'SP', dosePerLiter: 0.5, unit: 'g', groupCode: '-', phiDays: 0, note: 'Fe, Zn, Mn, Cu, B' },
+      { id: 'or1', name: 'Asam Amino Cair (Ikan-Kedelai)', type: 'organik', formulation: 'CAIR', dosePerLiter: 3, unit: 'ml', groupCode: 'POC', phiDays: 0, note: 'Semprot sore / kocor 5–10 ml/L' },
+      { id: 'or2', name: 'POC Sabut Kelapa-Pisang', type: 'organik', formulation: 'CAIR', dosePerLiter: 5, unit: 'ml', groupCode: 'POC', phiDays: 0, note: 'Sumber kalium organik' },
+      { id: 'or3', name: 'Trichoderma Cair', type: 'organik', formulation: 'CAIR', dosePerLiter: 5, unit: 'ml', groupCode: 'BIO', phiDays: 0, note: 'Jangan campur fungisida kimia/M01' },
+      { id: 'in1', name: 'Abamectin 18 EC', type: 'insektisida', formulation: 'EC', dosePerLiter: 0.5, unit: 'ml', groupCode: 'IRAC 6', phiDays: 7, note: 'Thrips & tungau; cek label' },
+      { id: 'in2', name: 'Imidacloprid 200 SL', type: 'insektisida', formulation: 'SL', dosePerLiter: 0.5, unit: 'ml', groupCode: 'IRAC 4A', phiDays: 7, note: 'Kutu kebul; cek label' },
+      { id: 'in3', name: 'Spinetoram 120 SC', type: 'insektisida', formulation: 'SC', dosePerLiter: 0.5, unit: 'ml', groupCode: 'IRAC 5', phiDays: 3, note: 'Thrips & ulat; cek label' },
+      { id: 'in4', name: 'Diafentiuron 500 SC', type: 'insektisida', formulation: 'SC', dosePerLiter: 1, unit: 'ml', groupCode: 'IRAC 12A', phiDays: 7, note: 'Kutu kebul & tungau' },
+      { id: 'in5', name: 'Klorantraniliprol 50 SC', type: 'insektisida', formulation: 'SC', dosePerLiter: 1, unit: 'ml', groupCode: 'IRAC 28', phiDays: 7, note: 'Ulat grayak/buah' },
+      { id: 'fn1', name: 'Mankozeb 80 WP', type: 'fungisida', formulation: 'WP', dosePerLiter: 2, unit: 'g', groupCode: 'FRAC M03', phiDays: 7, note: 'Kontak preventif patek' },
+      { id: 'fn2', name: 'Tembaga Hidroksida 77 WP', type: 'fungisida', formulation: 'WP', dosePerLiter: 1.5, unit: 'g', groupCode: 'FRAC M01', phiDays: 7, note: 'Bakteri & jamur; hindari hayati' },
+      { id: 'fn3', name: 'Azoksistrobin 250 SC', type: 'fungisida', formulation: 'SC', dosePerLiter: 0.75, unit: 'ml', groupCode: 'FRAC 11', phiDays: 7, note: 'Sistemik preventif/kuratif awal' },
+      { id: 'fn4', name: 'Difenokonazol 250 EC', type: 'fungisida', formulation: 'EC', dosePerLiter: 0.5, unit: 'ml', groupCode: 'FRAC 3', phiDays: 7, note: 'Patek & bercak daun' },
+      { id: 'fn5', name: 'Dimetomorf 50 WP', type: 'fungisida', formulation: 'WP', dosePerLiter: 1, unit: 'g', groupCode: 'FRAC 40', phiDays: 7, note: 'Busuk phytophthora' },
+      { id: 'pr1', name: 'Perekat / Perata Non-Ionik', type: 'perekat', formulation: 'PEREKAT', dosePerLiter: 0.5, unit: 'ml', groupCode: '-', phiDays: 0, note: 'Selalu masukkan paling akhir' }
+    ],
+    pocRecipes: [
+      { id: 'poc1', name: 'Asam Amino Cair (Ikan & Kedelai)', purpose: 'Memacu tunas vegetatif, pemulihan stres, & kualitas buah', fermentDays: 25, stirEveryDays: 3,
+        ingredients: [
+          { name: 'Jeroan ikan laut segar (haluskan)', qty: 2, unit: 'kg' },
+          { name: 'Kedelai giling/bubuk (kukus sebentar)', qty: 0.5, unit: 'kg' },
+          { name: 'Molase / tetes tebu', qty: 0.6, unit: 'L' },
+          { name: 'Aktivator EM4 / MOL', qty: 80, unit: 'ml' },
+          { name: 'Air sumur/hujan (non-klorin)', qty: 3, unit: 'L' },
+          { name: 'Nanas matang (opsional enzim)', qty: 0.4, unit: 'kg' }
+        ],
+        steps: 'Campur seluruh bahan di wadah tertutup. Pasang selang udara masuk ke botol berisi air (anaerob). Minggu pertama buang gas / goyang ringan rutin.',
+        usage: 'Semprot 2–5 ml/L (sore hari) atau kocor 5–10 ml/L.',
+        signReady: 'Warna cokelat tua, aroma asam-manis/kecap (tidak busuk menyengat), saring minyak tipis sebelum dipakai.' },
+      { id: 'poc2', name: 'POC Kalium Sabut Kelapa & Pisang', purpose: 'Memperkuat pembungaan, bobot, & warna buah', fermentDays: 14, stirEveryDays: 3,
+        ingredients: [
+          { name: 'Sabut kelapa tua (potong kecil)', qty: 2, unit: 'kg' },
+          { name: 'Bonggol/kulit pisang matang', qty: 1, unit: 'kg' },
+          { name: 'Molase / gula merah cair', qty: 0.25, unit: 'L' },
+          { name: 'Air cucian beras', qty: 4, unit: 'L' },
+          { name: 'EM4 Pertanian', qty: 50, unit: 'ml' }
+        ],
+        steps: 'Rendam sabut dan pisang cincang dalam larutan cucian beras, molase, dan EM4. Tutup rapat dan aduk tiap 3 hari.',
+        usage: 'Kocor 10–20 ml/L tiap 7–10 hari saat fase generatif.',
+        signReady: 'Aroma tape manis segar, cairan cokelat kemerahan.' },
+      { id: 'poc3', name: 'Agens Hayati Trichoderma Cair', purpose: 'Menekan jamur tanah penyebab layu fusarium', fermentDays: 7, stirEveryDays: 2,
+        ingredients: [
+          { name: 'Bibit starter Trichoderma padat', qty: 100, unit: 'g' },
+          { name: 'Air rebusan kentang (sudah dingin)', qty: 2, unit: 'L' },
+          { name: 'Gula pasir / molase', qty: 50, unit: 'g' }
+        ],
+        steps: 'Larutkan gula di air kentang dingin, masukkan starter Trichoderma, tutup kain bersih lalu goyang perlahan setiap 2 hari.',
+        usage: 'Kocor 5–10 ml/L ke lubang tanam sore hari (hindari fungisida kimia ±5 hari).',
+        signReady: 'Muncul aroma segar jamur/tanah subur dan keruh merata.' },
+      { id: 'poc4', name: 'Pestisida Nabati Bawang Putih & Serai', purpose: 'Pengusir alami thrips, kutu kebul, & kutu daun', fermentDays: 2, stirEveryDays: 1,
+        ingredients: [
+          { name: 'Bawang putih (haluskan)', qty: 100, unit: 'g' },
+          { name: 'Batang serai geprek', qty: 100, unit: 'g' },
+          { name: 'Sabun cuci piring cair (perata)', qty: 5, unit: 'ml' },
+          { name: 'Air bersih', qty: 1, unit: 'L' }
+        ],
+        steps: 'Rendam bawang dan serai 24–48 jam di wadah tertutup, saring kain halus, campur sabun cair sebelum semprot.',
+        usage: 'Encerkan 50–100 ml konsentrat per 1 L air, semprot sore bawah daun.',
+        signReady: 'Aroma bawang-serai tajam, habiskan maksimal 1 minggu.' }
+    ],
+    fermentLogs: [],
+    pestsDiseases: [
+      { id: 'pd1', name: 'Thrips', kind: 'hama', loc: 'pucuk', symptoms: 'Daun muda mengeriting melengkung ke atas, permukaan bawah keperakan.', humid: false, rotations: [{ group: 'IRAC 6', active: 'Abamectin' }, { group: 'IRAC 5', active: 'Spinetoram' }], organic: 'Pesnab bawang putih + perangkap likat biru.', phi: '3–7 hari (cek label)', prevent: 'Sanitasi gulma & pasang mulsa perak.' },
+      { id: 'pd2', name: 'Kutu Kebul (Bemisia)', kind: 'hama', loc: 'daun', symptoms: 'Serangga putih kecil beterbangan saat daun disentuh; vektor virus kuning.', humid: false, rotations: [{ group: 'IRAC 4A', active: 'Imidacloprid' }, { group: 'IRAC 12A', active: 'Diafentiuron' }, { group: 'IRAC 29', active: 'Flonikamid' }], organic: 'Perangkap kuning & minyak mimba/nabati.', phi: '7 hari (cek label)', prevent: 'Tanam barier jagung di pinggir & kendalikan sejak semai.' },
+      { id: 'pd3', name: 'Tungau (Mites)', kind: 'hama', loc: 'pucuk', symptoms: 'Daun muda menggulung ke bawah, kaku seperti sendok terbalik, warna tembaga.', humid: false, rotations: [{ group: 'IRAC 6', active: 'Abamectin' }, { group: 'IRAC 12A', active: 'Diafentiuron' }], organic: 'Semprot air kencang bawah daun + belerang ringan.', phi: '7 hari (cek label)', prevent: 'Kurangi piretroid (3A) berlebih saat kemarau.' },
+      { id: 'pd4', name: 'Lalat Buah', kind: 'hama', loc: 'buah', symptoms: 'Titik tusukan hitam kecil pada buah, bagian dalam busuk berulat.', humid: true, rotations: [{ group: 'IRAC 5', active: 'Spinosad (umpan)' }], organic: 'Perangkap botol metil eugenol di luar area bedengan.', phi: 'Sesuai label', prevent: 'Pungut & musnahkan buah jatuh rutin.' },
+      { id: 'pd5', name: 'Ulat Grayak & Buah', kind: 'hama', loc: 'buah', symptoms: 'Daun berlubang tidak teratur atau buah berlubang bekas gerekan.', humid: false, rotations: [{ group: 'IRAC 28', active: 'Klorantraniliprol' }, { group: 'IRAC 5', active: 'Spinetoram' }, { group: 'IRAC 22A', active: 'Indoksakarb' }], organic: 'Bt (Bacillus thuringiensis) & pungut manual sore.', phi: '3–7 hari (cek label)', prevent: 'Pantau kelompok telur di balik daun.' },
+      { id: 'pd6', name: 'Antraknosa / Patek', kind: 'penyakit', loc: 'buah', symptoms: 'Bercak melingkar cekung kehitaman/oranye pada buah, meluas cepat saat lembap.', humid: true, rotations: [{ group: 'FRAC M03', active: 'Mankozeb' }, { group: 'FRAC 11', active: 'Azoksistrobin' }, { group: 'FRAC 3', active: 'Difenokonazol' }], organic: 'Sanitasi buah sakit & jaga drainase udara.', phi: '7 hari (cek label)', prevent: 'Stop N tinggi saat hujan; wajib perekat.' },
+      { id: 'pd7', name: 'Phytophthora (Busuk Daun/Batang)', kind: 'penyakit', loc: 'batang', symptoms: 'Batang menghitam basah, daun layu menghijau lalu gugur, busuk air pada buah.', humid: true, rotations: [{ group: 'FRAC 40', active: 'Dimetomorf' }, { group: 'FRAC M03', active: 'Mankozeb' }, { group: 'FRAC M01', active: 'Tembaga Hidroksida' }], organic: 'Perbaiki parit & tinggikan bedengan.', phi: '7 hari (cek label)', prevent: 'Hindari genangan air di leher akar.' },
+      { id: 'pd8', name: 'Layu Fusarium / Bakteri', kind: 'penyakit', loc: 'akar', symptoms: 'Daun menguning sebelah (fusarium) atau layu mendadak masih hijau (bakteri).', humid: true, rotations: [{ group: 'FRAC M01', active: 'Tembaga (bakteri)' }], organic: 'Kocor Trichoderma & jaga pH tanah netral (6–6,8).', phi: '-', prevent: 'Cabut tanaman parah, tabur kapur di lubang bekas.' },
+      { id: 'pd9', name: 'Virus Kuning (Gemini)', kind: 'penyakit', loc: 'seluruh', symptoms: 'Daun menguning belang cerah dan kerdil; tidak ada obat kimia penyembuh virus.', humid: false, rotations: [{ group: 'VEKTOR', active: 'Kendalikan Kutu Kebul' }], organic: 'Nutrisi asam amino + mikro untuk jaga daya tahan.', phi: '-', prevent: 'Lindungi bibit dengan kelambu & kendalikan vektor.' }
+    ],
+    rotationLogs: [],
+    photoLogs: [],
+    chatHistory: [],
+    expenses: [{ id: 'ex1', plotId: 'p1', date: isoOffset(-30), category: 'Bibit & Mulsa', item: 'Benih & mulsa (contoh)', amount: 450000 }],
+    harvests: []
+  };
+}
+
+let db = loadDB();
+let ui = {
+  tab: 'home', sopPhase: null, calcMode: 'semprot',
+  calcTankL: db.settings.defaultTankL, calcTankCount: 1,
+  calcPop: db.plots[0]?.population || db.settings.defaultPop,
+  calcMlPlant: 200, calcSelected: ['fn1', 'in1', 'pr1'],
+  pocScale: 1, docSubTab: 'diag', docLoc: 'all', docSearch: '',
+  photoFilter: 'all', photoSearch: '',
+  photoQuality: db.settings.photoQuality || 'std'
+};
+let pendingPhoto = { editId: null, followUpOf: null, rawFile: null, dataUrl: null, origKB: 0, compKB: 0, w: 0, h: 0 };
+let cmpState = { rootId: null, leftId: null, rightId: null };
+let chatPending = { dataUrl: null, existingPhotoId: null, label: '' };
+let chatBusy = false, deferredPwaPrompt = null, swActiveStatus = 'Belum terdaftar';
+const sysDarkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (!Array.isArray(p.photoLogs)) p.photoLogs = [];
+      if (!Array.isArray(p.chatHistory)) p.chatHistory = [];
+      if (!p.settings) p.settings = { defaultTankL: 16, defaultPop: 1000, weather: 'cerah', activePlotId: p.plots?.[0]?.id || 'p1' };
+      p.settings.photoQuality = p.settings.photoQuality || 'std';
+      p.settings.theme = p.settings.theme || 'auto';
+      p.settings.aiMode = p.settings.aiMode || 'auto';
+      p.settings.aiModel = p.settings.aiModel || DEFAULT_AI_MODEL;
+      return p;
+    }
+  } catch (e) {}
+  return createDefaultDB();
+}
+function saveDB() {
+  db.meta.updatedAt = todayISO(); db.meta.version = '1.3.0';
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
+  catch (e) { showToast('Memori browser penuh! Coba Backup JSON lalu hapus foto lama.'); return false; }
+}
+
+/* ====== THEME (DARK / LIGHT / AUTO) ====== */
+function getResolvedTheme() {
+  const pref = db.settings.theme || 'auto';
+  if (pref === 'auto') return sysDarkMQ.matches ? 'dark' : 'light';
+  return pref;
+}
+function applyTheme() {
+  const resolved = getResolvedTheme();
+  document.documentElement.setAttribute('data-theme', resolved);
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0B2616' : '#14532D');
+  const qbtn = document.getElementById('btn-theme-quick');
+  if (qbtn) { qbtn.textContent = resolved === 'dark' ? '☀️' : '🌙'; qbtn.title = resolved === 'dark' ? 'Pindah ke Mode Terang' : 'Pindah ke Mode Gelap'; }
+  const pref = db.settings.theme || 'auto';
+  ['auto', 'light', 'dark'].forEach(k => {
+    const el = document.getElementById('th-' + k);
+    if (el) el.classList.toggle('active', pref === k);
+  });
+}
+function setThemePref(pref) {
+  db.settings.theme = pref; saveDB(); applyTheme();
+  showToast(pref === 'auto' ? 'Tema ikut sistem HP' : (pref === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif'));
+}
+function quickToggleTheme() {
+  setThemePref(getResolvedTheme() === 'dark' ? 'light' : 'dark');
+}
+sysDarkMQ.addEventListener?.('change', () => { if ((db.settings.theme || 'auto') === 'auto') applyTheme(); });
+
+function activePlot() { return db.plots.find(p => p.id === db.settings.activePlotId) || db.plots[0]; }
+function getPhaseForHst(hst) {
+  if (hst < 0) return db.sopPhases.find(p => p.id === 'olah');
+  return db.sopPhases.find(p => hst >= p.hstMin && hst <= p.hstMax) || db.sopPhases[db.sopPhases.length - 1];
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+function updateNetworkBadge() {
+  const el = document.getElementById('net-badge');
+  if (!el) return;
+  el.textContent = navigator.onLine ? 'Online' : 'Offline';
+  el.classList.toggle('off', !navigator.onLine);
+  updateChatModeIndicator();
+}
+window.addEventListener('online', updateNetworkBadge);
+window.addEventListener('offline', updateNetworkBadge);
+
+/* ====== PWA ====== */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPwaPrompt = e; updatePwaUI(); });
+window.addEventListener('appinstalled', () => { deferredPwaPrompt = null; swActiveStatus = 'Terpasang sebagai PWA'; updatePwaUI(); showToast('King cabe terpasang!'); });
+function registerPWA() {
+  const ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!ok) { swActiveStatus = 'File lokal (upload ke GitHub Pages untuk PWA offline)'; return; }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(() => { swActiveStatus = window.matchMedia('(display-mode: standalone)').matches ? 'PWA terpasang & siap offline' : 'Service Worker v1.3 aktif (siap offline)'; updatePwaUI(); })
+      .catch(() => { swActiveStatus = 'Service Worker gagal dimuat'; updatePwaUI(); });
+  } else swActiveStatus = 'Browser tidak mendukung Service Worker';
+}
+function updatePwaUI() {
+  const t = document.getElementById('pwa-status-text'), w = document.getElementById('btn-pwa-wrap');
+  if (t) t.textContent = swActiveStatus;
+  if (w) w.style.display = deferredPwaPrompt ? 'block' : 'none';
+}
+async function triggerPwaInstall() {
+  if (!deferredPwaPrompt) return showToast('Gunakan menu Chrome → Tambahkan ke layar utama');
+  deferredPwaPrompt.prompt(); await deferredPwaPrompt.userChoice; deferredPwaPrompt = null; updatePwaUI();
+}
+
+function openModal(id) {
+  if (id === 'modal-settings') {
+    applyTheme();
+    document.getElementById('set-tank').value = db.settings.defaultTankL;
+    document.getElementById('set-pop').value = db.settings.defaultPop;
+    document.getElementById('set-ai-mode').value = db.settings.aiMode || 'auto';
+    document.getElementById('set-ai-key').value = getAiKey();
+    document.getElementById('set-ai-model').value = db.settings.aiModel || DEFAULT_AI_MODEL;
+    document.getElementById('ai-test-result').textContent = '';
+    const kb = db.photoLogs.reduce((a, b) => a + Number(b.sizeKB || 0), 0);
+    document.getElementById('settings-storage-info').textContent = `Tersimpan ${db.photoLogs.length} foto gejala (±${fmtSize(kb)}) via ${PhotoDB.ready ? 'IndexedDB' : 'fallback memori'}. API key terpisah & tidak ikut file Backup JSON.`;
+    updatePwaUI();
+  }
+  if (id === 'modal-plot') document.getElementById('pl-date').value = todayISO();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function setTab(tab) {
+  ui.tab = tab;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderAll(); window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/* ====== BERANDA ====== */
+function renderHome() {
+  const pl = activePlot(), hst = diffDays(pl.startDate), phase = getPhaseForHst(hst), w = db.settings.weather;
+  const exSum = db.expenses.filter(x => x.plotId === pl.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+  const hvList = db.harvests.filter(x => x.plotId === pl.id);
+  const hvKg = hvList.reduce((a, b) => a + Number(b.kg || 0), 0);
+  const hvOmz = hvList.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+  const plotPhotos = db.photoLogs.filter(x => x.plotId === pl.id);
+  const activeCases = plotPhotos.filter(x => x.status === 'Dipantau').length;
+  const weatherAlert = (w === 'mendung' || w === 'hujan')
+    ? `<div class="alert danger">⚠️ <b>Peringatan Cuaca (${w.toUpperCase()}):</b> Kelembapan tinggi memicu <b>Patek</b> &amp; <b>Phytophthora</b>. Kurangi N berlebih, jaga drainase, wajib tambahkan perekat saat semprot preventif.</div>`
+    : `<div class="alert ok">☀️ <b>Cuaca Cerah:</b> Waktu ideal semprot pagi (06.30–09.00) atau sore (15.30–17.30). Waspada lonjakan thrips &amp; tungau saat udara kering.</div>`;
+  const upcoming = [];
+  db.sopPhases.forEach(ph => ph.tasks.forEach(t => { if (!db.sopLogs[pl.id + '_' + t.id] && t.hst <= hst + 10) upcoming.push({ ...t, phaseName: ph.name }); }));
+  const activeBatch = db.fermentLogs.filter(f => !f.done);
+
+  document.getElementById('view-home').innerHTML = `
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <select onchange="switchPlot(this.value)" style="flex:1;font-weight:700">
+          ${db.plots.map(p => `<option value="${esc(p.id)}" ${p.id === pl.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.variety)})</option>`).join('')}
+        </select>
+        <button class="btn btn-soft btn-sm" onclick="openModal('modal-plot')">+ Lahan</button>
+      </div>
+      <div class="muted" style="margin-bottom:8px">${esc(pl.system)} • ${fmtNum(pl.population, 0)} pohon • Tanam: ${esc(pl.startDate)}</div>
+      <div class="grid-3">
+        <div class="stat green"><label>Umur Tanaman</label><b>${hst >= 0 ? hst + ' HST' : hst + ' HBT'}</b></div>
+        <div class="stat gold"><label>Fase Aktif</label><b>${esc(phase.name)}</b></div>
+        <div class="stat"><label>Log Foto</label><b>${plotPhotos.length} (${activeCases} aktif)</b></div>
+      </div>
+      <div class="grid-3" style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="jumpToPhotoLog(true)">📸 Foto</button>
+        <button class="btn btn-gold btn-sm" onclick="openChatModal()">🤖 Tanya AI</button>
+        <button class="btn btn-soft btn-sm" onclick="openReportModal('all')">🖨️ PDF</button>
+      </div>
+      <div class="row-wrap" style="margin-top:10px">
+        <span class="muted" style="font-weight:700">Cuaca Lokal:</span>
+        <button class="chip ${w === 'cerah' ? 'active' : ''}" onclick="setWeather('cerah')">☀️ Cerah</button>
+        <button class="chip warn ${w === 'mendung' ? 'active' : ''}" onclick="setWeather('mendung')">☁️ Mendung</button>
+        <button class="chip warn ${w === 'hujan' ? 'active' : ''}" onclick="setWeather('hujan')">🌧️ Hujan</button>
+      </div>
+    </div>
+    ${weatherAlert}
+    <div class="card">
+      <div class="card-title"><span>Ringkasan Usaha (${esc(pl.name)})</span><button class="btn btn-outline btn-sm" onclick="setTab('panen')">Detail</button></div>
+      <div class="grid-2">
+        <div class="stat red"><label>Total Modal</label><b>${fmtRp(exSum)}</b></div>
+        <div class="stat green"><label>Panen / Omzet</label><b>${fmtNum(hvKg)} kg • ${fmtRp(hvOmz)}</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Agenda SOP Terdekat</span><button class="btn btn-outline btn-sm" onclick="setTab('sop')">Semua</button></div>
+      ${upcoming.length ? upcoming.slice(0, 4).map(t => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between"><b>${esc(t.title)}</b><span class="badge ${t.hst <= hst ? 'red' : 'gold'}">${t.hst} HST</span></div>
+          <div class="muted">${esc(t.phaseName)} • ${esc(t.detail)}</div>
+        </div>`).join('') : '<div class="muted">Semua agenda sampai +10 hari ke depan sudah selesai dicentang.</div>'}
+    </div>
+    ${activeBatch.length ? `<div class="card"><div class="card-title"><span>Fermentasi Aktif (${activeBatch.length})</span><button class="btn btn-outline btn-sm" onclick="setTab('poc')">Lab POC</button></div>
+      ${activeBatch.map(b => { const day = Math.max(0, diffDays(b.batchDate)); return `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(b.name)}</b><span class="badge gold">Hari ${day}/${b.targetDays}</span></div><div class="muted">Sisa estimasi ${Math.max(0, b.targetDays - day)} hari lagi.</div></div>`; }).join('')}
+    </div>` : ''}
+  `;
+}
+function jumpToPhotoLog(openForm) { ui.docSubTab = 'photo'; setTab('doc'); if (openForm) setTimeout(() => openPhotoForm(), 60); }
+function setWeather(w) { db.settings.weather = w; saveDB(); renderHome(); }
+function switchPlot(id) { db.settings.activePlotId = id; ui.calcPop = activePlot().population; ui.sopPhase = null; saveDB(); renderAll(); }
+function addPlot() {
+  const name = document.getElementById('pl-name').value.trim();
+  if (!name) return showToast('Isi nama blok lahan dulu');
+  const p = {
+    id: uid('pl'), name, variety: document.getElementById('pl-var').value,
+    system: document.getElementById('pl-sys').value,
+    population: Math.max(1, Number(document.getElementById('pl-pop').value) || 500),
+    startDate: document.getElementById('pl-date').value || todayISO(),
+    notes: document.getElementById('pl-note').value.trim()
+  };
+  db.plots.push(p); db.settings.activePlotId = p.id; ui.calcPop = p.population; saveDB();
+  document.getElementById('pl-name').value = ''; document.getElementById('pl-note').value = '';
+  closeModal('modal-plot'); showToast('Lahan baru ditambahkan'); renderAll();
+}
+
+/* ====== SOP ====== */
+function renderSOP() {
+  const pl = activePlot(), hst = diffDays(pl.startDate);
+  if (!ui.sopPhase) ui.sopPhase = getPhaseForHst(hst).id;
+  const ph = db.sopPhases.find(x => x.id === ui.sopPhase) || db.sopPhases[0];
+  const doneCount = ph.tasks.filter(t => db.sopLogs[pl.id + '_' + t.id]).length;
+  const pct = ph.tasks.length ? Math.round((doneCount / ph.tasks.length) * 100) : 0;
+  document.getElementById('view-sop').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>SOP &amp; Fase Tanam</span><span class="badge">${hst >= 0 ? hst + ' HST' : hst + ' HBT'}</span></div>
+      <div class="chips">${db.sopPhases.map(p => `<button class="chip ${p.id === ph.id ? 'active' : ''}" onclick="setSopPhase('${p.id}')">${esc(p.name)}</button>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>${esc(ph.name)} (${ph.hstMin} s.d. ${ph.hstMax} HST)</span><span class="badge gold">${pct}% Selesai</span></div>
+      <div class="muted" style="margin-bottom:4px"><b>Fokus Unsur Hara:</b> ${esc(ph.hara)}</div>
+      <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+      <div style="margin-top:10px">${ph.tasks.map(t => {
+        const logDate = db.sopLogs[pl.id + '_' + t.id];
+        return `<div class="item"><label class="check-row"><input type="checkbox" ${logDate ? 'checked' : ''} onchange="toggleSopTask('${t.id}')">
+          <div style="flex:1"><div class="row" style="justify-content:space-between;align-items:flex-start"><b class="${logDate ? 'done-txt' : ''}">${esc(t.title)}</b><span class="badge ${t.hst <= hst && !logDate ? 'red' : ''}">${t.hst} HST</span></div>
+          <div class="muted">${esc(t.detail)}</div>${logDate ? `<div style="font-size:11px;color:var(--green-2);font-weight:600;margin-top:3px">✔ Dikerjakan pada ${esc(logDate)}</div>` : ''}</div></label></div>`;
+      }).join('')}</div>
+    </div>`;
+}
+function setSopPhase(id) { ui.sopPhase = id; renderSOP(); }
+function toggleSopTask(tid) {
+  const k = activePlot().id + '_' + tid;
+  if (db.sopLogs[k]) delete db.sopLogs[k]; else db.sopLogs[k] = todayISO();
+  saveDB(); renderSOP();
+}
+
+/* ====== KALKULATOR ====== */
+const MIX_ORDER = { WP: 1, WDG: 1, SP: 1, SC: 2, SL: 3, EC: 4, CAIR: 5, PEREKAT: 6 };
+function renderCalc() {
+  document.getElementById('mode-semprot').classList.toggle('active', ui.calcMode === 'semprot');
+  document.getElementById('mode-kocor').classList.toggle('active', ui.calcMode === 'kocor');
+  document.getElementById('calc-params').innerHTML = ui.calcMode === 'semprot'
+    ? `<div><label class="fld">Volume Tangki (L)</label><input type="number" value="${ui.calcTankL}" min="1" step="0.5" oninput="updateCalcInput('calcTankL', this.value)"></div>
+       <div><label class="fld">Jumlah Tangki</label><input type="number" value="${ui.calcTankCount}" min="1" step="0.5" oninput="updateCalcInput('calcTankCount', this.value)"></div>`
+    : `<div><label class="fld">Populasi (Pohon)</label><input type="number" value="${ui.calcPop}" min="1" oninput="updateCalcInput('calcPop', this.value)"></div>
+       <div><label class="fld">Air / Pohon (ml)</label><input type="number" value="${ui.calcMlPlant}" min="50" step="10" oninput="updateCalcInput('calcMlPlant', this.value)"></div>`;
+  const labels = { pupuk: 'Pupuk', organik: 'Organik/POC', insektisida: 'Insektisida', fungisida: 'Fungisida', perekat: 'Perekat' };
+  document.getElementById('calc-items').innerHTML = Object.keys(labels).map(g => {
+    const list = db.products.filter(p => p.type === g); if (!list.length) return '';
+    return `<div class="muted" style="font-weight:700;margin:8px 0 4px">${labels[g]}</div><div class="row-wrap">${list.map(p =>
+      `<button class="chip ${ui.calcSelected.includes(p.id) ? 'active' : ''}" onclick="toggleCalcItem('${p.id}')">${esc(p.name)} <span style="opacity:.75">(${p.dosePerLiter}${p.unit}/L)</span></button>`).join('')}</div>`;
+  }).join('');
+  renderCalcResult();
+}
+function renderCalcResult() {
+  const chosen = db.products.filter(p => ui.calcSelected.includes(p.id));
+  const tankL = Math.max(1, Number(ui.calcTankL) || db.settings.defaultTankL);
+  let totalL = 0, tanks = 1;
+  if (ui.calcMode === 'semprot') { tanks = Math.max(0.1, Number(ui.calcTankCount) || 1); totalL = tankL * tanks; }
+  else { totalL = (Math.max(1, Number(ui.calcPop) || 1) * Math.max(10, Number(ui.calcMlPlant) || 200)) / 1000; tanks = totalL / tankL; }
+  const warns = [], names = chosen.map(c => c.name.toLowerCase()).join(' ');
+  if (names.includes('cano3') && (names.includes('mkp') || names.includes('npk'))) warns.push('<b>Peringatan Endapan:</b> CaNO3 jangan dicampur dengan MKP/NPK fosfat-sulfat pekat.');
+  if (chosen.some(c => c.groupCode === 'FRAC M01') && chosen.some(c => c.type === 'organik')) warns.push('<b>Peringatan Hayati:</b> Hindari campur Tembaga (M01) dengan agens hayati/mikroba.');
+  if (ui.calcMode === 'semprot' && db.settings.weather === 'hujan' && !chosen.some(c => c.type === 'perekat')) warns.push('<b>Cuaca Hujan:</b> Tambahkan perekat/perata dan semprot saat daun kering.');
+  const sorted = [...chosen].sort((a, b) => (MIX_ORDER[a.formulation] || 5) - (MIX_ORDER[b.formulation] || 5));
+  document.getElementById('calc-result').innerHTML = `
+    <div class="grid-2" style="margin-bottom:8px">
+      <div class="stat green"><label>Total Air Dibutuhkan</label><b>${fmtNum(totalL)} Liter</b></div>
+      <div class="stat gold"><label>Estimasi Tangki (${fmtNum(tankL)}L)</label><b>${fmtNum(tanks)} tangki</b></div>
+    </div>
+    ${warns.map(w => `<div class="alert danger">${w}</div>`).join('')}
+    ${sorted.length ? `<div class="muted" style="margin-bottom:6px">Masukkan berurutan setelah tangki terisi air ±50%:</div>${sorted.map((p, i) => `
+      <div class="mix-step"><div class="step-num">${i + 1}</div><div style="flex:1">
+        <div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="badge">${esc(p.formulation)}</span></div>
+        <div class="muted">Per L: <b>${fmtNum(p.dosePerLiter, 2)} ${p.unit}</b> • Per Tangki: <b>${fmtNum(p.dosePerLiter * tankL, 1)} ${p.unit}</b> • Total: <b>${fmtNum(p.dosePerLiter * totalL, 1)} ${p.unit}</b></div>
+        ${p.groupCode && p.groupCode !== '-' ? `<span class="badge gold" style="margin-top:2px">${esc(p.groupCode)}${p.phiDays ? ' • PHI ' + p.phiDays + ' hr' : ''}</span>` : ''}
+      </div></div>`).join('')}` : '<div class="muted">Pilih minimal 1 item untuk menghitung dosis.</div>'}
+    <p class="muted" style="margin:8px 0 0">Patokan awal—selalu verifikasi dosis &amp; PHI pada label kemasan resmi.</p>`;
+}
+function setCalcMode(m) { ui.calcMode = m; renderCalc(); }
+function toggleCalcItem(id) { ui.calcSelected = ui.calcSelected.includes(id) ? ui.calcSelected.filter(x => x !== id) : [...ui.calcSelected, id]; renderCalc(); }
+function updateCalcInput(k, v) { ui[k] = Number(v) || 0; renderCalcResult(); }
+function addCustomProduct() {
+  const name = document.getElementById('pr-name').value.trim();
+  if (!name) return showToast('Nama produk wajib diisi');
+  const p = { id: uid('pr'), name, type: document.getElementById('pr-type').value, formulation: document.getElementById('pr-form').value, dosePerLiter: Math.max(0.05, Number(document.getElementById('pr-dose').value) || 1), unit: document.getElementById('pr-unit').value, groupCode: document.getElementById('pr-group').value.trim() || '-', phiDays: Math.max(0, Number(document.getElementById('pr-phi').value) || 0), note: document.getElementById('pr-note').value.trim() };
+  db.products.push(p); ui.calcSelected.push(p.id); saveDB(); document.getElementById('pr-name').value = '';
+  closeModal('modal-product'); showToast('Produk ditambahkan'); renderCalc();
+}
+
+/* ====== LAB POC ====== */
+function renderPOC() {
+  const active = db.fermentLogs.filter(b => !b.done);
+  document.getElementById('view-poc').innerHTML = `
+    <div class="card"><div class="card-title"><span>Batch Fermentasi Aktif (${active.length})</span></div>
+      ${active.length ? active.map(b => {
+        const day = Math.max(0, diffDays(b.batchDate)), pct = Math.min(100, Math.round((day / b.targetDays) * 100)), lc = diffDays(b.lastCheckDate);
+        return `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(b.name)} (${b.scale}×)</b><span class="badge ${day >= b.targetDays ? '' : 'gold'}">Hari ${day}/${b.targetDays}</span></div>
+          <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+          <div class="muted" style="margin-bottom:6px">Mulai: ${b.batchDate} • Cek: ${lc === 0 ? 'hari ini' : lc + ' hr lalu'}${lc >= b.stirEveryDays ? ' <b style="color:var(--red-txt)">• Waktunya aduk/buang gas!</b>' : ''}</div>
+          <div class="row-wrap"><button class="btn btn-soft btn-sm" onclick="checkFerment('${b.id}')">✔ Cek/Aduk</button><button class="btn btn-primary btn-sm" onclick="finishFerment('${b.id}')">Selesai</button><button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="deleteFerment('${b.id}')">Hapus</button></div></div>`;
+      }).join('') : '<div class="muted">Belum ada fermentasi aktif.</div>'}
+    </div>
+    <div class="card"><div class="card-title"><span>Bank Resep Organik &amp; POC</span><span class="badge">Skala ${ui.pocScale}×</span></div>
+      <div class="chips" style="margin-bottom:8px">${[0.5, 1, 2, 5].map(s => `<button class="chip ${ui.pocScale === s ? 'active' : ''}" onclick="setPocScale(${s})">${s}× Resep</button>`).join('')}</div>
+      ${db.pocRecipes.map(r => `<div class="item"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>${esc(r.name)}</b><span class="badge gold">${r.fermentDays} hari</span></div>
+        <div class="muted" style="margin:3px 0 6px">${esc(r.purpose)}</div>
+        <table class="mini">${r.ingredients.map(i => `<tr><td>${esc(i.name)}</td><td class="r"><b>${fmtNum(i.qty * ui.pocScale, 2)} ${esc(i.unit)}</b></td></tr>`).join('')}</table>
+        <div class="muted" style="margin-top:6px"><b>Cara:</b> ${esc(r.steps)}</div>
+        <div class="muted" style="margin-top:3px"><b>Pakai:</b> ${esc(r.usage)}</div>
+        <div class="muted" style="margin-top:3px"><b>Ciri jadi:</b> ${esc(r.signReady)}</div>
+        <button class="btn btn-primary btn-sm btn-block" style="margin-top:8px" onclick="startFerment('${r.id}')">▶ Mulai Batch (${ui.pocScale}×)</button></div>`).join('')}
+    </div>`;
+}
+function setPocScale(s) { ui.pocScale = s; renderPOC(); }
+function startFerment(rid) {
+  const r = db.pocRecipes.find(x => x.id === rid); if (!r) return;
+  db.fermentLogs.unshift({ id: uid('fm'), recipeId: r.id, name: r.name, batchDate: todayISO(), lastCheckDate: todayISO(), scale: ui.pocScale, stirEveryDays: r.stirEveryDays, targetDays: r.fermentDays, done: false });
+  saveDB(); showToast('Timer fermentasi dimulai'); renderPOC();
+}
+function checkFerment(id) { const b = db.fermentLogs.find(x => x.id === id); if (b) { b.lastCheckDate = todayISO(); saveDB(); renderPOC(); showToast('Jadwal aduk diperbarui'); } }
+function finishFerment(id) { const b = db.fermentLogs.find(x => x.id === id); if (b) { b.done = true; saveDB(); renderPOC(); showToast('Batch siap pakai'); } }
+function deleteFerment(id) { db.fermentLogs = db.fermentLogs.filter(x => x.id !== id); saveDB(); renderPOC(); }
+
+/* ====== DOKTER & LOGBOOK FOTO ====== */
+function renderDoc() {
+  const cnt = db.photoLogs.filter(x => x.plotId === activePlot().id).length;
+  document.getElementById('subtab-diag').classList.toggle('active', ui.docSubTab === 'diag');
+  document.getElementById('subtab-photo').classList.toggle('active', ui.docSubTab === 'photo');
+  document.getElementById('subtab-photo').textContent = `📸 Logbook Foto (${cnt})`;
+  document.getElementById('doc-panel-diag').style.display = ui.docSubTab === 'diag' ? 'block' : 'none';
+  document.getElementById('doc-panel-photo').style.display = ui.docSubTab === 'photo' ? 'block' : 'none';
+  if (ui.docSubTab === 'diag') {
+    const locs = [{k:'all',l:'Semua'},{k:'pucuk',l:'Pucuk'},{k:'daun',l:'Daun'},{k:'batang',l:'Batang'},{k:'akar',l:'Akar'},{k:'buah',l:'Buah'},{k:'seluruh',l:'Seluruh'}];
+    document.getElementById('doc-filters').innerHTML = locs.map(x => `<button class="chip ${ui.docLoc === x.k ? 'active' : ''}" onclick="setDocFilter('${x.k}')">${x.l}</button>`).join('');
+    renderDocList(); renderRotationHistory();
+  } else renderPhotoLog();
+}
+function setDocSubTab(sub) { ui.docSubTab = sub; renderDoc(); }
+function renderDocList() {
+  const q = ui.docSearch.toLowerCase(), pl = activePlot(), lastLog = db.rotationLogs.find(l => l.plotId === pl.id);
+  const list = db.pestsDiseases.filter(p => (ui.docLoc === 'all' || p.loc === ui.docLoc) && (!q || (p.name + ' ' + p.symptoms + ' ' + p.organic + ' ' + p.rotations.map(r => r.group + ' ' + r.active).join(' ')).toLowerCase().includes(q)));
+  document.getElementById('doc-list').innerHTML = list.length ? list.map(p => `<div class="card">
+    <div class="card-title"><span>${esc(p.name)}</span><span class="badge ${p.kind === 'hama' ? 'gold' : 'red'}">${esc(p.kind.toUpperCase())} • ${esc(p.loc)}</span></div>
+    <div style="margin-bottom:6px">${esc(p.symptoms)}</div>
+    ${p.humid ? '<div class="muted" style="color:var(--red-txt);font-weight:600;margin-bottom:4px">🌧️ Risiko melonjak saat lembap/hujan</div>' : ''}
+    <div class="row-wrap" style="margin-bottom:6px">${p.rotations.map((r, i) => {
+      const same = lastLog && lastLog.groupCode === r.group;
+      return `<button class="chip ${same ? 'warn' : ''}" onclick="logRotationById('${p.id}', ${i})">${esc(r.group)}: ${esc(r.active)} ${same ? '⚠️' : '+ Log'}</button>`;
+    }).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end;gap:8px">
+      <div class="muted" style="flex:1"><b>Organik:</b> ${esc(p.organic)}<br><b>Cegah:</b> ${esc(p.prevent)} • <b>PHI:</b> ${esc(p.phi)}</div>
+      <button class="btn btn-soft btn-sm" onclick="openPhotoFormPreset('${p.id}')">📸 Foto</button>
+    </div></div>`).join('') : '<div class="card muted">Tidak ada gejala cocok.</div>';
+}
+function renderRotationHistory() {
+  const logs = db.rotationLogs.filter(l => l.plotId === activePlot().id).slice(0, 8);
+  document.getElementById('rotation-history').innerHTML = logs.length
+    ? `<table class="mini"><tr><th>Tgl</th><th>Target</th><th>Golongan</th></tr>${logs.map(l => `<tr><td>${l.date}</td><td>${esc(l.target)}<br><span class="muted">${esc(l.active)}</span></td><td><span class="badge gold">${esc(l.groupCode)}</span></td></tr>`).join('')}</table>`
+    : '<div class="muted">Belum ada aplikasi tercatat. Tap tombol kode IRAC/FRAC di atas.</div>';
+}
+function setDocFilter(l) { ui.docLoc = l; renderDoc(); }
+function onDocSearch(v) { ui.docSearch = v; renderDocList(); }
+function logRotationById(pdId, idx) {
+  const pd = db.pestsDiseases.find(x => x.id === pdId); if (!pd || !pd.rotations[idx]) return;
+  const r = pd.rotations[idx], pl = activePlot(), prev = db.rotationLogs.find(l => l.plotId === pl.id);
+  showToast(prev && prev.groupCode === r.group && r.group !== 'VEKTOR' ? `⚠️ Golongan ${r.group} sama dengan aplikasi terakhir!` : `Aplikasi ${r.group} dicatat`);
+  db.rotationLogs.unshift({ id: uid('rt'), plotId: pl.id, date: todayISO(), target: pd.name, groupCode: r.group, active: r.active });
+  saveDB(); renderDocList(); renderRotationHistory();
+}
+
+function getThreadPhotos(rootId) {
+  return db.photoLogs.filter(p => p.id === rootId || p.followUpOf === rootId).sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')));
+}
+function statusBadgeClass(st) { return st === 'Dipantau' ? 'gold' : st === 'Membaik' ? '' : st === 'Selesai' ? 'gray' : 'red'; }
+async function hydratePhotoElements(container = document) {
+  for (const img of container.querySelectorAll('img[data-photo-id]')) {
+    const id = img.dataset.photoId, url = await PhotoDB.get(id);
+    if (url && img.dataset.photoId === id) img.src = url;
+  }
+}
+async function renderPhotoLog() {
+  await PhotoDB.init();
+  const pl = activePlot(), allPlot = db.photoLogs.filter(x => x.plotId === pl.id);
+  const totalKB = db.photoLogs.reduce((a, b) => a + Number(b.sizeKB || 0), 0);
+  document.getElementById('photo-storage-badge').textContent = `${PhotoDB.ready ? 'IndexedDB' : 'Memori'} • ${fmtSize(totalKB)}`;
+  const filters = [{k:'all',l:'Semua'},{k:'Dipantau',l:'Dipantau'},{k:'Membaik',l:'Membaik'},{k:'Selesai',l:'Selesai'},{k:'Cabut',l:'Cabut'},{k:'pucuk',l:'Pucuk'},{k:'daun',l:'Daun'},{k:'buah',l:'Buah'},{k:'batang',l:'Batang'}];
+  document.getElementById('photo-filters').innerHTML = filters.map(f => `<button class="chip ${ui.photoFilter === f.k ? 'active' : ''}" onclick="setPhotoFilter('${f.k}')">${f.l}</button>`).join('');
+  document.getElementById('photo-stats-bar').innerHTML = `<div class="grid-3" style="margin-bottom:10px">
+    <div class="stat gold"><label>Dipantau</label><b>${allPlot.filter(x => x.status === 'Dipantau').length}</b></div>
+    <div class="stat green"><label>Membaik</label><b>${allPlot.filter(x => x.status === 'Membaik').length}</b></div>
+    <div class="stat"><label>Selesai/Cabut</label><b>${allPlot.filter(x => x.status === 'Selesai' || x.status === 'Cabut').length}</b></div></div>`;
+  renderPhotoList();
+}
+function renderPhotoList() {
+  const pl = activePlot(), q = ui.photoSearch.toLowerCase();
+  const list = db.photoLogs.filter(p => p.plotId === pl.id)
+    .filter(p => ui.photoFilter === 'all' || p.status === ui.photoFilter || p.part === ui.photoFilter)
+    .filter(p => !q || (p.diagnosis + ' ' + p.notes + ' ' + p.action + ' ' + p.spot + ' ' + p.part).toLowerCase().includes(q))
+    .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  const el = document.getElementById('photo-list');
+  if (!list.length) { el.innerHTML = `<div class="card muted" style="text-align:center;padding:20px">Belum ada foto gejala di <b>${esc(pl.name)}</b> yang cocok.</div>`; return; }
+  el.innerHTML = list.map(p => {
+    const rootId = p.followUpOf || p.id, thread = getThreadPhotos(rootId), hasCmp = thread.length >= 2;
+    const rootItem = p.followUpOf ? db.photoLogs.find(x => x.id === p.followUpOf) : null;
+    return `<div class="card" style="padding:11px"><div class="photo-card">
+      <img class="photo-thumb" src="${PHOTO_PLACEHOLDER}" data-photo-id="${p.id}" alt="${esc(p.diagnosis)}" onclick="openPhotoView('${p.id}')">
+      <div style="flex:1;min-width:0">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:4px"><b>${esc(p.diagnosis)}</b><span class="badge ${statusBadgeClass(p.status)}">${esc(p.status)}</span></div>
+        <div class="muted" style="margin:2px 0">${esc(p.date)} • <b>${p.hst >= 0 ? p.hst + ' HST' : p.hst + ' HBT'}</b> • ${esc(p.part)} • <span style="color:${p.severity === 'Berat' ? 'var(--red-txt)' : 'inherit'};font-weight:600">${esc(p.severity)}</span></div>
+        ${rootItem ? `<span class="badge gold">↳ dari ${esc(rootItem.date)}</span>` : (hasCmp ? `<span class="badge">Kasus Utama • ${thread.length} foto</span>` : '')}
+        ${p.action ? `<div style="font-size:12px"><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}
+        ${p.notes ? `<div class="muted">${esc(p.notes)}</div>` : ''}
+      </div></div>
+      <div class="row-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)">
+        <button class="btn btn-soft btn-sm" onclick="openPhotoFormFollowUp('${rootId}')">+ Perkembangan</button>
+        ${hasCmp ? `<button class="btn btn-gold btn-sm" onclick="openCompare('${rootId}')">⚖️ Banding</button>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="askAiAboutPhoto('${p.id}')">🤖 AI</button>
+        <button class="btn btn-outline btn-sm" onclick="openPhotoView('${p.id}')">Detail</button>
+        <span class="muted" style="margin-left:auto">${fmtSize(p.sizeKB || 0)}</span>
+      </div></div>`;
+  }).join('');
+  hydratePhotoElements(el);
+}
+function setPhotoFilter(f) { ui.photoFilter = f; renderPhotoLog(); }
+function onPhotoSearch(v) { ui.photoSearch = v; renderPhotoList(); }
+function populateDiagSelect(sel = 'Belum Yakin / Pantau') {
+  const opts = ['Belum Yakin / Pantau', ...db.pestsDiseases.map(p => p.name), 'Kekurangan Hara / Stres Air', 'Lainnya'];
+  document.getElementById('pf-diag').innerHTML = opts.map(o => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('');
+}
+function updateQualityButtons() {
+  document.getElementById('q-std').classList.toggle('active', ui.photoQuality === 'std');
+  document.getElementById('q-eco').classList.toggle('active', ui.photoQuality === 'eco');
+}
+async function setPhotoQuality(q) {
+  ui.photoQuality = q; db.settings.photoQuality = q; saveDB(); updateQualityButtons();
+  if (pendingPhoto.rawFile) await processRawPhotoFile(pendingPhoto.rawFile);
+}
+function openPhotoForm(opts = {}) {
+  pendingPhoto = { editId: opts.editId || null, followUpOf: opts.followUpOf || null, rawFile: null, dataUrl: null, origKB: 0, compKB: 0, w: 0, h: 0 };
+  const banner = document.getElementById('pf-followup-banner'), cap = document.getElementById('pf-capture-area');
+  updateQualityButtons();
+  if (opts.editId) {
+    const it = db.photoLogs.find(x => x.id === opts.editId); if (!it) return;
+    document.getElementById('pf-title').textContent = 'Edit Catatan Foto Gejala';
+    cap.style.display = 'none'; banner.style.display = 'none'; populateDiagSelect(it.diagnosis);
+    document.getElementById('pf-date').value = it.date; document.getElementById('pf-part').value = it.part;
+    document.getElementById('pf-sev').value = it.severity; document.getElementById('pf-status').value = it.status;
+    document.getElementById('pf-spot').value = it.spot || ''; document.getElementById('pf-action').value = it.action || ''; document.getElementById('pf-note').value = it.notes || '';
+  } else {
+    document.getElementById('pf-title').textContent = opts.followUpOf ? 'Tambah Foto Perkembangan' : 'Catat Foto Gejala Baru';
+    cap.style.display = 'block';
+    document.getElementById('pf-preview').innerHTML = '<div class="muted">Pilih Kamera atau Galeri.</div>';
+    document.getElementById('pf-comp-info').textContent = '';
+    const root = opts.followUpOf ? db.photoLogs.find(x => x.id === opts.followUpOf) : null;
+    if (root) {
+      banner.style.display = 'block'; banner.className = 'alert ok'; banner.innerHTML = `🔗 Tersambung ke kasus <b>${esc(root.diagnosis)}</b> (${esc(root.date)}).`;
+      populateDiagSelect(root.diagnosis); document.getElementById('pf-part').value = root.part; document.getElementById('pf-sev').value = root.severity; document.getElementById('pf-status').value = 'Membaik'; document.getElementById('pf-spot').value = root.spot || '';
+    } else {
+      banner.style.display = 'none'; populateDiagSelect(opts.presetDiag || 'Belum Yakin / Pantau');
+      document.getElementById('pf-part').value = opts.presetLoc || 'pucuk'; document.getElementById('pf-sev').value = 'Sedang'; document.getElementById('pf-status').value = 'Dipantau'; document.getElementById('pf-spot').value = '';
+    }
+    document.getElementById('pf-date').value = todayISO(); document.getElementById('pf-action').value = ''; document.getElementById('pf-note').value = '';
+  }
+  openModal('modal-photo-form');
+}
+function openPhotoFormPreset(pdId) { const pd = db.pestsDiseases.find(x => x.id === pdId); openPhotoForm(pd ? { presetDiag: pd.name, presetLoc: pd.loc } : {}); }
+function openPhotoFormFollowUp(rootId) { openPhotoForm({ followUpOf: rootId }); }
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal baca file'));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format tidak didukung'));
+      img.onload = () => {
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        const ms = Math.max(w, h); if (ms > maxDim) { const r = maxDim / ms; w = Math.round(w * r); h = Math.round(h * r); }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = c.toDataURL('image/jpeg', quality);
+        resolve({ dataUrl, origKB: Math.max(1, Math.round(file.size / 1024)), compKB: Math.max(1, Math.round((dataUrl.length * 0.75) / 1024)), w, h });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function processRawPhotoFile(file) {
+  const maxDim = ui.photoQuality === 'eco' ? 640 : 900, qual = ui.photoQuality === 'eco' ? 0.62 : 0.68;
+  document.getElementById('pf-comp-info').textContent = 'Mengompresi gambar...';
+  try {
+    const res = await compressImage(file, maxDim, qual);
+    Object.assign(pendingPhoto, res);
+    const pct = Math.max(0, Math.round((1 - res.compKB / Math.max(res.compKB, res.origKB)) * 100));
+    document.getElementById('pf-preview').innerHTML = `<img src="${res.dataUrl}" alt="Pratinjau">`;
+    document.getElementById('pf-comp-info').textContent = `${res.w}×${res.h} px • ${fmtSize(res.origKB)} → ${fmtSize(res.compKB)} (hemat ${pct}%)`;
+  } catch (e) { document.getElementById('pf-comp-info').textContent = 'Gagal memproses gambar.'; }
+}
+async function onPhotoFileSelected(ev) { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; pendingPhoto.rawFile = f; await processRawPhotoFile(f); }
+async function savePhotoEntry() {
+  const date = document.getElementById('pf-date').value || todayISO(), part = document.getElementById('pf-part').value;
+  const diagnosis = document.getElementById('pf-diag').value, severity = document.getElementById('pf-sev').value;
+  const status = document.getElementById('pf-status').value, spot = document.getElementById('pf-spot').value.trim();
+  const action = document.getElementById('pf-action').value.trim(), notes = document.getElementById('pf-note').value.trim();
+  if (pendingPhoto.editId) {
+    const it = db.photoLogs.find(x => x.id === pendingPhoto.editId); if (!it) return;
+    const pl = db.plots.find(x => x.id === it.plotId) || activePlot();
+    Object.assign(it, { date, hst: diffDays(pl.startDate, date), part, diagnosis, severity, status, spot, action, notes });
+    saveDB(); closeModal('modal-photo-form'); showToast('Catatan diperbarui'); renderDoc();
+    if (document.getElementById('modal-photo-view').classList.contains('open')) openPhotoView(it.id);
+    return;
+  }
+  if (!pendingPhoto.dataUrl) return showToast('Ambil atau pilih foto dulu');
+  const pl = activePlot(), id = uid('ph'), mode = await PhotoDB.put(id, pendingPhoto.dataUrl);
+  const entry = { id, plotId: pl.id, date, createdAt: new Date().toISOString(), hst: diffDays(pl.startDate, date), part, diagnosis, severity, status, spot, action, notes, followUpOf: pendingPhoto.followUpOf || null, sizeKB: pendingPhoto.compKB, dim: `${pendingPhoto.w}x${pendingPhoto.h}` };
+  if (mode === 'inline') entry.inlineDataUrl = pendingPhoto.dataUrl;
+  db.photoLogs.unshift(entry);
+  if (!saveDB()) { db.photoLogs = db.photoLogs.filter(x => x.id !== id); await PhotoDB.remove(id); return; }
+  closeModal('modal-photo-form'); showToast(mode === 'idb' ? 'Foto tersimpan di IndexedDB' : 'Foto tersimpan (fallback)');
+  ui.docSubTab = 'photo'; setTab('doc');
+}
+async function openPhotoView(id) {
+  const p = db.photoLogs.find(x => x.id === id); if (!p) return;
+  const pl = db.plots.find(x => x.id === p.plotId) || activePlot(), rootId = p.followUpOf || p.id, thread = getThreadPhotos(rootId), url = await PhotoDB.get(p.id);
+  document.getElementById('pv-content').innerHTML = `
+    <div class="card-title"><span>${esc(p.diagnosis)}</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-photo-view')">Tutup</button></div>
+    <img class="lightbox-img" src="${url || PHOTO_PLACEHOLDER}" alt="Foto gejala">
+    <div class="row-wrap" style="margin:8px 0"><span class="badge">${esc(pl.name)}</span><span class="badge gold">${esc(p.date)} • ${p.hst >= 0 ? p.hst + ' HST' : p.hst + ' HBT'}</span><span class="badge ${p.severity === 'Berat' ? 'red' : 'gray'}">${esc(p.part)} • ${esc(p.severity)}</span></div>
+    <div class="grid-2" style="margin-bottom:8px;align-items:end">
+      <div><label class="fld">Ubah Status</label><select onchange="updatePhotoStatus('${p.id}', this.value)">${['Dipantau','Membaik','Selesai','Cabut'].map(s => `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <button class="btn btn-soft" onclick="closeModal('modal-photo-view');openPhotoFormFollowUp('${rootId}')">+ Perkembangan</button>
+    </div>
+    ${p.spot ? `<div class="muted"><b>Bedeng:</b> ${esc(p.spot)}</div>` : ''}${p.action ? `<div><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}${p.notes ? `<div class="muted" style="margin-bottom:8px"><b>Catatan:</b> ${esc(p.notes)}</div>` : ''}
+    <button class="btn btn-gold btn-block" style="margin-bottom:8px" onclick="closeModal('modal-photo-view');askAiAboutPhoto('${p.id}')">🤖 Analisa Foto di Chat AI</button>
+    <div class="grid-2">${thread.length >= 2 ? `<button class="btn btn-soft" onclick="openCompare('${rootId}')">⚖️ Banding (${thread.length})</button>` : `<button class="btn btn-outline" onclick="openPhotoForm({editId:'${p.id}'})">✏️ Edit</button>`}${thread.length >= 2 ? `<button class="btn btn-outline" onclick="openPhotoForm({editId:'${p.id}'})">✏️ Edit</button>` : `<button class="btn btn-outline" style="color:var(--red)" onclick="deletePhotoEntry('${p.id}')">🗑️ Hapus</button>`}</div>
+    ${thread.length >= 2 ? `<button class="btn btn-outline btn-block btn-sm" style="color:var(--red);margin-top:8px" onclick="deletePhotoEntry('${p.id}')">🗑️ Hapus Foto Ini</button>` : ''}`;
+  openModal('modal-photo-view');
+}
+function updatePhotoStatus(id, s) {
+  const p = db.photoLogs.find(x => x.id === id); if (!p) return; p.status = s; saveDB(); showToast('Status: ' + s);
+  if (ui.tab === 'doc' && ui.docSubTab === 'photo') renderPhotoLog(); else if (ui.tab === 'home') renderHome();
+}
+async function deletePhotoEntry(id) {
+  const kids = db.photoLogs.filter(x => x.followUpOf === id);
+  if (!confirm(kids.length ? `Hapus foto utama + ${kids.length} perkembangan?` : 'Hapus foto ini permanen?')) return;
+  const del = [id, ...kids.map(k => k.id)];
+  db.photoLogs = db.photoLogs.filter(x => !del.includes(x.id));
+  for (const d of del) await PhotoDB.remove(d);
+  saveDB(); closeModal('modal-photo-view'); showToast('Foto dihapus'); renderDoc();
+}
+async function openCompare(rootId) {
+  const th = getThreadPhotos(rootId); if (th.length < 2) return showToast('Butuh minimal 2 foto');
+  cmpState = { rootId, leftId: th[0].id, rightId: th[th.length - 1].id };
+  await renderCompareModal(); openModal('modal-compare');
+}
+async function changeCmpSide(side, val) { cmpState[side] = val; await renderCompareModal(); }
+async function renderCompareModal() {
+  const th = getThreadPhotos(cmpState.rootId), left = th.find(x => x.id === cmpState.leftId) || th[0], right = th.find(x => x.id === cmpState.rightId) || th[th.length - 1];
+  const [lUrl, rUrl] = await Promise.all([PhotoDB.get(left.id), PhotoDB.get(right.id)]), gap = diffDays(left.date, right.date);
+  const opts = s => th.map((t, i) => `<option value="${t.id}" ${t.id === s ? 'selected' : ''}>#${i + 1} ${esc(t.date)} (${t.hst} HST)</option>`).join('');
+  document.getElementById('cmp-content').innerHTML = `
+    <div class="card-title"><span>⚖️ Sebelum → Sesudah</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-compare')">Tutup</button></div>
+    <div class="alert ok" style="margin-bottom:10px">Kasus: <b>${esc(left.diagnosis)}</b> • Selisih: <b>${gap >= 0 ? '+' + gap : gap} hari</b></div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div class="cmp-box"><label class="fld">Awal</label><select onchange="changeCmpSide('leftId', this.value)" style="margin-bottom:6px">${opts(left.id)}</select><img src="${lUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(left.status)}">${esc(left.status)}</span></div><div class="muted">${esc(left.action || '-')}</div></div>
+      <div class="cmp-box"><label class="fld">Pembanding</label><select onchange="changeCmpSide('rightId', this.value)" style="margin-bottom:6px">${opts(right.id)}</select><img src="${rUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(right.status)}">${esc(right.status)}</span></div><div class="muted">${esc(right.action || '-')}</div></div>
+    </div>
+    <button class="btn btn-primary btn-block btn-sm" onclick="closeModal('modal-compare');closeModal('modal-photo-view');openPhotoFormFollowUp('${cmpState.rootId}')">+ Tambah Perkembangan</button>`;
+}
+
+/* ====== PANEN & USAHA ====== */
+function buildHarvestBarSvg(hvs, isPrint = false) {
+  const data = [...hvs].reverse().slice(-10);
+  if (!data.length) return '';
+  const maxKg = Math.max(1, ...data.map(d => Number(d.kg || 0)));
+  const bg = isPrint ? '#F8FAF8' : 'var(--chart-bg)', bar = isPrint ? '#166534' : 'var(--chart-bar)';
+  const txt = isPrint ? '#111827' : 'var(--chart-txt)', axis = isPrint ? '#4B5563' : 'var(--chart-axis)';
+  const brd = isPrint ? '#CBD5E1' : 'var(--border)';
+  return `<svg viewBox="0 0 360 128" width="100%" style="background:${bg};border-radius:10px;border:1px solid ${brd};display:block">
+    ${data.map((d, i) => {
+      const slot = 340 / data.length, bw = Math.min(28, slot - 8), h = Math.max(6, Math.round((Number(d.kg) / maxKg) * 80));
+      const x = 10 + i * slot + (slot - bw) / 2, y = 102 - h;
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${bar}"/>
+        <text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="9" fill="${txt}" font-weight="700">${fmtNum(d.kg, 1)}</text>
+        <text x="${x + bw / 2}" y="117" text-anchor="middle" font-size="8.5" fill="${axis}">${d.date.slice(5)}</text>`;
+    }).join('')}</svg>`;
+}
+function renderPanen() {
+  const pl = activePlot(), exs = db.expenses.filter(x => x.plotId === pl.id), hvs = db.harvests.filter(x => x.plotId === pl.id);
+  const modal = exs.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const totalKg = hvs.reduce((a, b) => a + Number(b.kg || 0), 0);
+  const omzet = hvs.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+  const laba = omzet - modal, hpp = totalKg > 0 ? modal / totalKg : 0, bepKg = (totalKg > 0 && omzet > 0) ? modal / (omzet / totalKg) : 0;
+  document.getElementById('view-panen').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>Analisa Usaha (${esc(pl.name)})</span><button class="btn btn-gold btn-sm" onclick="openReportModal('econ')">🖨️ PDF</button></div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div class="stat red"><label>Total Modal</label><b>${fmtRp(modal)}</b></div>
+        <div class="stat green"><label>Total Omzet</label><b>${fmtRp(omzet)}</b></div>
+        <div class="stat ${laba >= 0 ? 'green' : 'red'}"><label>Laba / Rugi Bersih</label><b>${fmtRp(laba)}</b></div>
+        <div class="stat gold"><label>Total Panen</label><b>${fmtNum(totalKg)} kg</b></div>
+        <div class="stat"><label>HPP per kg</label><b>${hpp > 0 ? fmtRp(hpp) : '-'}</b></div>
+        <div class="stat"><label>BEP (Titik Impas)</label><b>${bepKg > 0 ? fmtNum(bepKg) + ' kg' : '-'}</b></div>
+      </div>
+      ${hvs.length ? buildHarvestBarSvg(hvs, false) : '<div class="muted">Grafik muncul setelah minimal 1 input petikan.</div>'}
+    </div>
+    <div class="card">
+      <div class="card-title">Catat Hasil Petikan</div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div><label class="fld">Tanggal</label><input type="date" id="hv-date" value="${todayISO()}"></div>
+        <div><label class="fld">Grade</label><select id="hv-grade"><option>Super / A</option><option>Standar / B</option><option>Sortir / BS</option></select></div>
+        <div><label class="fld">Berat (kg)</label><input type="number" id="hv-kg" step="0.1" placeholder="18.5"></div>
+        <div><label class="fld">Harga / kg (Rp)</label><input type="number" id="hv-price" placeholder="35000"></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="addHarvest()">+ Simpan Panen</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Catat Biaya / Modal</div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div><label class="fld">Tanggal</label><input type="date" id="ex-date" value="${todayISO()}"></div>
+        <div><label class="fld">Kategori</label><select id="ex-cat"><option>Pupuk</option><option>Pestisida</option><option>Bibit &amp; Mulsa</option><option>Tenaga Kerja</option><option>Organik / POC</option><option>Lainnya</option></select></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div><label class="fld">Keterangan</label><input id="ex-item" placeholder="KNO3 Putih 2 kg"></div>
+        <div><label class="fld">Biaya (Rp)</label><input type="number" id="ex-amt" placeholder="120000"></div>
+      </div>
+      <button class="btn btn-red btn-block" onclick="addExpense()">+ Simpan Pengeluaran</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Riwayat Panen (${hvs.length}) &amp; Biaya (${exs.length})</div>
+      ${hvs.map(h => `<div class="item row" style="justify-content:space-between"><div><b>${fmtNum(h.kg)} kg</b> • ${esc(h.grade)}<div class="muted">${h.date} • ${fmtRp(h.pricePerKg)}/kg = <b>${fmtRp(h.kg * h.pricePerKg)}</b></div></div><button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="deleteHarvest('${h.id}')">✕</button></div>`).join('')}
+      ${exs.map(e => `<div class="item row" style="justify-content:space-between"><div><b>${esc(e.item)}</b><div class="muted">${e.date} • ${esc(e.category)} • <b>${fmtRp(e.amount)}</b></div></div><button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="deleteExpense('${e.id}')">✕</button></div>`).join('')}
+    </div>`;
+}
+function addHarvest() {
+  const kg = Number(document.getElementById('hv-kg').value), price = Number(document.getElementById('hv-price').value);
+  if (kg <= 0 || price <= 0) return showToast('Isi berat kg & harga/kg');
+  db.harvests.unshift({ id: uid('hv'), plotId: activePlot().id, date: document.getElementById('hv-date').value || todayISO(), grade: document.getElementById('hv-grade').value, kg, pricePerKg: price });
+  saveDB(); showToast('Panen dicatat'); renderPanen();
+}
+function deleteHarvest(id) { db.harvests = db.harvests.filter(x => x.id !== id); saveDB(); renderPanen(); }
+function addExpense() {
+  const item = document.getElementById('ex-item').value.trim(), amount = Number(document.getElementById('ex-amt').value);
+  if (!item || amount <= 0) return showToast('Isi keterangan & nominal');
+  db.expenses.unshift({ id: uid('ex'), plotId: activePlot().id, date: document.getElementById('ex-date').value || todayISO(), category: document.getElementById('ex-cat').value, item, amount });
+  saveDB(); showToast('Biaya dicatat'); renderPanen();
+}
+function deleteExpense(id) { db.expenses = db.expenses.filter(x => x.id !== id); saveDB(); renderPanen(); }
+
+/* ====== LAPORAN PDF & UNDUH HTML ====== */
+function openReportModal(preset = 'all') {
+  document.getElementById('rep-sec-econ').checked = (preset === 'all' || preset === 'econ');
+  document.getElementById('rep-sec-photo').checked = (preset === 'all' || preset === 'photo');
+  document.getElementById('rep-sec-rot').checked = (preset === 'all' || preset === 'photo');
+  updateReportPreviewMeta();
+  openModal('modal-report');
+}
+function getFilteredReportPlots() {
+  return document.getElementById('rep-scope').value === 'all' ? db.plots : [activePlot()];
+}
+function filterPhotosForReport(plotId) {
+  const f = document.getElementById('rep-photo-filter').value;
+  return db.photoLogs.filter(p => p.plotId === plotId).filter(p => {
+    if (f === 'active') return p.status === 'Dipantau' || p.status === 'Membaik';
+    if (f === 'open') return p.status !== 'Selesai';
+    return true;
+  }).sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')));
+}
+function updateReportPreviewMeta() {
+  const plots = getFilteredReportPlots();
+  const sE = document.getElementById('rep-sec-econ').checked, sP = document.getElementById('rep-sec-photo').checked, sR = document.getElementById('rep-sec-rot').checked;
+  let hv = 0, ex = 0, ph = 0, rt = 0;
+  plots.forEach(pl => {
+    hv += db.harvests.filter(x => x.plotId === pl.id).length;
+    ex += db.expenses.filter(x => x.plotId === pl.id).length;
+    ph += filterPhotosForReport(pl.id).length;
+    rt += db.rotationLogs.filter(x => x.plotId === pl.id).length;
+  });
+  document.getElementById('rep-preview-meta').innerHTML = `<label>Ringkasan Isi Laporan (${plots.length} blok)</label><b>${[sE ? `${hv} panen, ${ex} biaya` : '', sP ? `${ph} foto gejala` : '', sR ? `${rt} log rotasi` : ''].filter(Boolean).join(' • ') || 'Pilih minimal 1 bagian'}</b>`;
+}
+async function buildReportHTML() {
+  const plots = getFilteredReportPlots();
+  const secEcon = document.getElementById('rep-sec-econ').checked;
+  const secPhoto = document.getElementById('rep-sec-photo').checked;
+  const secRot = document.getElementById('rep-sec-rot').checked;
+  if (!secEcon && !secPhoto && !secRot) { showToast('Centang minimal 1 bagian laporan'); return null; }
+  const owner = document.getElementById('rep-owner').value.trim();
+  const pSize = document.getElementById('rep-photo-size').value;
+  const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+  const photoMap = {};
+  if (secPhoto) {
+    for (const pl of plots) {
+      for (const p of filterPhotosForReport(pl.id)) {
+        const u = await PhotoDB.get(p.id);
+        if (u) photoMap[p.id] = u;
+      }
+    }
+  }
+  const plotBlocks = plots.map((pl, idx) => {
+    const hst = diffDays(pl.startDate), phase = getPhaseForHst(hst);
+    const exs = db.expenses.filter(x => x.plotId === pl.id);
+    const hvs = db.harvests.filter(x => x.plotId === pl.id);
+    const modal = exs.reduce((a, b) => a + Number(b.amount || 0), 0);
+    const kg = hvs.reduce((a, b) => a + Number(b.kg || 0), 0);
+    const omz = hvs.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+    const laba = omz - modal, hpp = kg > 0 ? modal / kg : 0, bep = (kg > 0 && omz > 0) ? modal / (omz / kg) : 0;
+    const photos = secPhoto ? filterPhotosForReport(pl.id) : [];
+    const rots = secRot ? db.rotationLogs.filter(x => x.plotId === pl.id) : [];
+
+    return `<div class="rp-plot ${idx > 0 ? 'rp-pb' : ''}">
+      <div class="rp-plot-title">${esc(pl.name)} — ${esc(pl.variety)}</div>
+      <div style="font-size:10px;color:#374151;margin-bottom:8px">Sistem: <b>${esc(pl.system)}</b> • Populasi: <b>${fmtNum(pl.population, 0)} pohon</b> • Tanam: <b>${esc(pl.startDate)}</b> • Umur saat cetak: <b>${hst >= 0 ? hst + ' HST' : hst + ' HBT'} (${esc(phase.name)})</b> • Cuaca: <b>${esc(db.settings.weather)}</b>${pl.notes ? '<br>Catatan: ' + esc(pl.notes) : ''}</div>
+
+      ${secEcon ? `<div class="rp-sec rp-avoid">
+        <h3>Analisa Usaha Panen &amp; Biaya</h3>
+        <div class="rp-kpi">
+          <div><label>Total Modal</label><b>${fmtRp(modal)}</b></div>
+          <div><label>Total Omzet</label><b>${fmtRp(omz)}</b></div>
+          <div><label>Laba / Rugi Bersih</label><b style="color:${laba >= 0 ? '#166534' : '#991B1B'}">${fmtRp(laba)}</b></div>
+          <div><label>Total Panen</label><b>${fmtNum(kg)} kg</b></div>
+          <div><label>HPP per kg</label><b>${hpp > 0 ? fmtRp(hpp) : '-'}</b></div>
+          <div><label>BEP (Titik Impas)</label><b>${bep > 0 ? fmtNum(bep) + ' kg' : '-'}</b></div>
+        </div>
+        ${hvs.length ? `<div style="margin-bottom:8px;max-width:420px">${buildHarvestBarSvg(hvs, true)}</div>` : ''}
+        ${hvs.length ? `<table class="rp-tbl"><thead><tr><th>Tanggal</th><th>Grade</th><th class="r">Berat (kg)</th><th class="r">Harga/kg</th><th class="r">Subtotal</th></tr></thead><tbody>
+          ${hvs.map(h => `<tr><td>${esc(h.date)}</td><td>${esc(h.grade)}</td><td class="r">${fmtNum(h.kg)}</td><td class="r">${fmtRp(h.pricePerKg)}</td><td class="r"><b>${fmtRp(h.kg * h.pricePerKg)}</b></td></tr>`).join('')}
+        </tbody></table>` : '<div style="font-size:10px;color:#6B7280;margin-bottom:6px">Belum ada catatan panen pada blok ini.</div>'}
+        ${exs.length ? `<table class="rp-tbl"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan Item</th><th class="r">Biaya</th></tr></thead><tbody>
+          ${exs.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.item)}</td><td class="r">${fmtRp(e.amount)}</td></tr>`).join('')}
+        </tbody></table>` : '<div style="font-size:10px;color:#6B7280">Belum ada catatan biaya pada blok ini.</div>'}
+      </div>` : ''}
+
+      ${secPhoto ? `<div class="rp-sec">
+        <h3>Laporan Kasus Foto Gejala (${photos.length} foto)</h3>
+        ${photos.length ? `<div class="rp-photo-grid ${pSize === 'large' ? 'single' : ''}">
+          ${photos.map(p => {
+            const cls = p.status === 'Membaik' ? 'ok' : (p.status === 'Cabut' ? 'bad' : '');
+            const root = p.followUpOf ? db.photoLogs.find(x => x.id === p.followUpOf) : null;
+            return `<div class="rp-case ${pSize === 'large' ? 'lg' : ''}">
+              ${photoMap[p.id] ? `<img src="${photoMap[p.id]}" alt="${esc(p.diagnosis)}">` : '<div style="width:88px;height:88px;background:#F3F4F6;display:grid;place-items:center;font-size:9px;color:#6B7280;border:1px solid #D1D5DB;flex-shrink:0">Tanpa Foto</div>'}
+              <div style="flex:1;min-width:0;font-size:9.8px">
+                <div style="font-weight:700;font-size:10.5px;color:#111827">${esc(p.diagnosis)}</div>
+                <div style="margin:2px 0"><span class="rp-badge ${cls}">${esc(p.status)}</span> <b>${esc(p.severity)}</b> • ${esc(p.part)}</div>
+                <div style="color:#4B5563">${esc(p.date)} (${p.hst >= 0 ? p.hst + ' HST' : p.hst + ' HBT'})${p.spot ? ' • ' + esc(p.spot) : ''}</div>
+                ${root ? `<div style="color:#92400E">↳ Perkembangan dari ${esc(root.date)}</div>` : ''}
+                ${p.action ? `<div><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}
+                ${p.notes ? `<div style="color:#374151"><b>Catatan:</b> ${esc(p.notes)}</div>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : '<div style="font-size:10px;color:#6B7280">Tidak ada foto gejala sesuai filter yang dipilih.</div>'}
+      </div>` : ''}
+
+      ${secRot ? `<div class="rp-sec rp-avoid">
+        <h3>Riwayat Rotasi Pestisida IRAC/FRAC (${rots.length})</h3>
+        ${rots.length ? `<table class="rp-tbl"><thead><tr><th>Tanggal</th><th>Target</th><th>Bahan Aktif</th><th>Kode Golongan</th></tr></thead><tbody>
+          ${rots.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.target)}</td><td>${esc(r.active)}</td><td><b>${esc(r.groupCode)}</b></td></tr>`).join('')}
+        </tbody></table>` : '<div style="font-size:10px;color:#6B7280">Belum ada riwayat rotasi tercatat.</div>'}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<div class="rp-head">
+    <div><h1>🌶️ Laporan King cabe</h1><div style="font-size:10.5px;color:#374151">${owner ? esc(owner) + ' • ' : ''}Dokumen Budidaya, Kasus Gejala &amp; Analisa Usaha</div></div>
+    <div class="rp-meta">Dicetak: ${esc(nowStr)}<br>Versi King cabe v1.3 (Offline)</div>
+  </div>
+  ${plotBlocks}
+  <div class="rp-foot"><span>King cabe — Catatan Budidaya Cabai Presisi</span><span>Verifikasi dosis &amp; PHI selalu mengikuti label resmi kemasan.</span></div>`;
+}
+async function waitImagesLoaded(el) {
+  const imgs = Array.from(el.querySelectorAll('img'));
+  await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+}
+async function executePrintReport() {
+  showToast('Menyiapkan tampilan PDF A4...');
+  const html = await buildReportHTML(); if (!html) return;
+  const target = document.getElementById('print-report');
+  target.innerHTML = html;
+  closeModal('modal-report');
+  await waitImagesLoaded(target);
+  setTimeout(() => { window.print(); }, 180);
+}
+async function downloadReportHTML() {
+  showToast('Membuat file laporan HTML lengkap...');
+  const html = await buildReportHTML(); if (!html) return;
+  const doc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan King cabe ${todayISO()}</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:16px;background:#fff;color:#111827;font-size:11.5px;line-height:1.45}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}.rp-head{border-bottom:3px solid #14532D;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rp-head h1{margin:0;font-size:19px;color:#14532D}.rp-meta{font-size:10.5px;color:#4B5563;text-align:right}.rp-plot{border:1px solid #CBD5E1;border-radius:8px;padding:12px;margin-bottom:14px}.rp-plot-title{font-size:15px;font-weight:700;color:#14532D;border-bottom:1px solid #E2E8F0;padding-bottom:4px;margin-bottom:8px}.rp-sec{margin-top:12px}.rp-sec h3{margin:0 0 6px;font-size:12.5px;color:#166534;background:#F0FDF4;padding:5px 8px;border-left:3px solid #166534}.rp-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.rp-kpi div{border:1px solid #D1D5DB;border-radius:6px;padding:6px 8px;background:#F9FAFB}.rp-kpi label{display:block;font-size:10px;color:#4B5563}.rp-kpi b{font-size:12.5px}.rp-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:8px}.rp-tbl th{background:#E5E7EB;padding:5px 6px;border:1px solid #D1D5DB;text-align:left}.rp-tbl td{padding:5px 6px;border:1px solid #D1D5DB}.rp-tbl td.r,.rp-tbl th.r{text-align:right}.rp-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rp-photo-grid.single{grid-template-columns:1fr}@media(max-width:560px){.rp-photo-grid{grid-template-columns:1fr}.rp-kpi{grid-template-columns:1fr 1fr}}.rp-case{border:1px solid #CBD5E1;border-radius:6px;padding:8px;display:flex;gap:8px;break-inside:avoid}.rp-case img{width:88px;height:88px;object-fit:cover;border-radius:4px;border:1px solid #CBD5E1;flex-shrink:0}.rp-case.lg img{width:130px;height:130px}.rp-badge{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:#FEF3C7;color:#92400E}.rp-badge.ok{background:#DCFCE7;color:#166534}.rp-badge.bad{background:#FEE2E2;color:#991B1B}.rp-foot{margin-top:12px;font-size:9.5px;color:#6B7280;border-top:1px solid #E5E7EB;padding-top:6px;display:flex;justify-content:space-between}.no-print{text-align:right;margin-bottom:10px}@media print{.no-print{display:none}}</style></head>
+<body><div class="no-print"><button onclick="window.print()" style="background:#14532D;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer">🖨️ Cetak / Simpan PDF</button></div>${html}</body></html>`;
+  downloadFile(`laporan-king-cabe-${todayISO()}.html`, doc, 'text/html;charset=utf-8');
+  closeModal('modal-report');
+  showToast('Laporan HTML diunduh');
+}
+
+/* ====== CHAT AI HYBRID ====== */
+function formatChatText(raw) {
+  return esc(raw || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\n)[-*•]\s+/g, '$1• ').replace(/\n/g, '<br>');
+}
+function updateChatModeIndicator() {
+  const b = document.getElementById('ai-mode-badge'), h = document.getElementById('chat-key-hint'); if (!b || !h) return;
+  const hasKey = !!getAiKey(), mode = db.settings.aiMode || 'auto', on = navigator.onLine;
+  if (mode === 'offline') { b.textContent = 'Asisten Lokal (Offline)'; h.style.display = 'none'; }
+  else if (!hasKey) { b.textContent = 'Lokal (Tanpa API Key)'; h.style.display = 'block'; }
+  else if (!on) { b.textContent = 'Offline • Fallback Lokal'; h.style.display = 'none'; }
+  else { b.textContent = 'Gemini Online + Fallback'; h.style.display = 'none'; }
+}
+function openChatModal() {
+  updateChatModeIndicator();
+  if (!db.chatHistory.length) {
+    const pl = activePlot(), hst = diffDays(pl.startDate);
+    db.chatHistory.push({ id: uid('cm'), role: 'assistant', source: 'local', time: todayISO(),
+      text: `Halo! Saya **Asisten King cabe** untuk **${pl.name}** (${pl.variety}, **${hst >= 0 ? hst + ' HST' : hst + ' HBT'}**, cuaca **${db.settings.weather}**).\n\nTanyakan jadwal SOP, risiko patek, rotasi IRAC/FRAC, resep POC, evaluasi modal/HPP, atau kirim foto gejala.` });
+    saveDB();
+  }
+  renderChatMessages(); openModal('modal-ai');
+}
+function renderChatMessages() {
+  const el = document.getElementById('chat-messages'); if (!el) return;
+  el.innerHTML = db.chatHistory.map(m => `<div class="msg-row ${m.role}"><div class="bubble">${m.photoRef ? `<img class="chat-img" src="${PHOTO_PLACEHOLDER}" data-photo-id="${m.photoRef}" alt="Foto">` : ''}<div>${formatChatText(m.text)}</div></div>
+    <div class="msg-meta">${m.role === 'assistant' ? `<span class="badge ${m.source === 'gemini' ? '' : 'gold'}">${m.source === 'gemini' ? '✨ Gemini AI' : '📵 Asisten Lokal'}</span>` : ''}${m.note ? `<span>${esc(m.note)}</span>` : ''}</div></div>`).join('') + (chatBusy ? `<div class="msg-row assistant"><div class="bubble muted">Sedang menganalisa...</div></div>` : '');
+  hydratePhotoElements(el); el.scrollTop = el.scrollHeight;
+}
+function renderChatAttachPreview() {
+  const bar = document.getElementById('chat-attach-preview');
+  if (!chatPending.dataUrl) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  bar.style.display = 'flex';
+  bar.innerHTML = `<img src="${chatPending.dataUrl}" alt="Lampiran"><div style="flex:1"><b>Foto siap dikirim</b><br><span>${esc(chatPending.label)}</span></div><button type="button" class="btn btn-outline btn-sm" onclick="clearChatAttachment()">✕</button>`;
+}
+function clearChatAttachment() { chatPending = { dataUrl: null, existingPhotoId: null, label: '' }; renderChatAttachPreview(); }
+async function onChatPhotoPicked(ev) {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { const r = await compressImage(f, ui.photoQuality === 'eco' ? 640 : 900, 0.68); chatPending = { dataUrl: r.dataUrl, existingPhotoId: null, label: `${r.w}×${r.h}px • ${fmtSize(r.compKB)}` }; renderChatAttachPreview(); }
+  catch (e) { showToast('Gagal memproses foto'); }
+}
+async function openPickLogPhoto() {
+  const el = document.getElementById('pick-logphoto-list');
+  if (!db.photoLogs.length) el.innerHTML = '<div class="muted" style="text-align:center;padding:16px">Belum ada foto di Logbook.</div>';
+  else { el.innerHTML = `<div class="pick-grid">${db.photoLogs.slice(0, 24).map(p => `<div class="pick-tile" onclick="selectLogPhotoForChat('${p.id}')"><img src="${PHOTO_PLACEHOLDER}" data-photo-id="${p.id}" alt=""><span>${esc(p.diagnosis)}</span></div>`).join('')}</div>`; hydratePhotoElements(el); }
+  openModal('modal-pick-logphoto');
+}
+async function selectLogPhotoForChat(id) {
+  const p = db.photoLogs.find(x => x.id === id), url = await PhotoDB.get(id);
+  if (!p || !url) return showToast('Foto tidak ditemukan');
+  chatPending = { dataUrl: url, existingPhotoId: id, label: `${p.diagnosis} (${p.date})` };
+  renderChatAttachPreview(); closeModal('modal-pick-logphoto');
+}
+async function askAiAboutPhoto(id) {
+  const p = db.photoLogs.find(x => x.id === id), url = await PhotoDB.get(id);
+  if (!p || !url) return showToast('Foto tidak ditemukan');
+  chatPending = { dataUrl: url, existingPhotoId: id, label: `${p.diagnosis} (${p.date})` };
+  openChatModal(); renderChatAttachPreview();
+  document.getElementById('chat-input').value = `Analisa foto gejala "${p.diagnosis}" di bagian ${p.part} (${p.hst} HST, tingkat ${p.severity}). Apa kemungkinan penyebabnya dan langkah rotasi aman?`;
+}
+function onChatKeydown(ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChatMessage(); } }
+function sendQuickPrompt(t) { document.getElementById('chat-input').value = t; sendChatMessage(); }
+async function clearChatHistory() {
+  if (!confirm('Bersihkan riwayat chat? (Foto di Logbook tetap aman)')) return;
+  for (const m of db.chatHistory) if (m.photoRef && m.photoRef.startsWith('chat_')) await PhotoDB.remove(m.photoRef);
+  db.chatHistory = []; saveDB(); openChatModal();
+}
+function buildFarmContextPrompt() {
+  const pl = activePlot(), hst = diffDays(pl.startDate), phase = getPhaseForHst(hst), up = [];
+  db.sopPhases.forEach(ph => ph.tasks.forEach(t => { if (!db.sopLogs[pl.id + '_' + t.id] && t.hst <= hst + 10) up.push(`${t.hst} HST: ${t.title}`); }));
+  const poc = db.fermentLogs.filter(b => !b.done).map(b => `${b.name} hr ${Math.max(0, diffDays(b.batchDate))}/${b.targetDays}`);
+  const rot = db.rotationLogs.filter(l => l.plotId === pl.id).slice(0, 5).map(l => `${l.date} ${l.target} [${l.groupCode}:${l.active}]`);
+  const phs = db.photoLogs.filter(p => p.plotId === pl.id).slice(0, 4).map(p => `${p.date} ${p.part}:${p.diagnosis} [${p.severity},${p.status}]`);
+  const modal = db.expenses.filter(x => x.plotId === pl.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+  const hvs = db.harvests.filter(x => x.plotId === pl.id), kg = hvs.reduce((a, b) => a + Number(b.kg || 0), 0), omz = hvs.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+  return `Kamu asisten agronomi cabai praktis "King cabe" untuk petani cabai Indonesia. Jawab singkat, jelas, terstruktur dalam Bahasa Indonesia.
+ATURAN: Ingatkan verifikasi dosis & PHI label kemasan resmi. Jangan mengarang dosis merek spesifik. Aturan campur tangki: WP/WDG -> SC -> SL -> EC -> Cair/POC -> Perekat; jangan campur CaNO3 dengan MKP/NPK pekat; hindari campur Tembaga (M01) dengan hayati (Trichoderma). Untuk foto gejala, nyatakan sebagai dugaan awal.
+DATA BLOK: ${pl.name} | ${pl.variety} | ${pl.system} | ${pl.population} pohon | ${hst} HST (${phase.name}, hara: ${phase.hara}) | Cuaca: ${db.settings.weather} | Tangki: ${db.settings.defaultTankL}L.
+Agenda: ${up.slice(0, 5).join('; ') || 'Tidak ada'}. POC aktif: ${poc.join('; ') || 'Tidak ada'}. Rotasi: ${rot.join('; ') || '-'}. Log foto: ${phs.join('; ') || '-'}. Ekonomi: Modal ${fmtRp(modal)}, Panen ${fmtNum(kg)} kg, Omzet ${fmtRp(omz)}, HPP ${kg > 0 ? fmtRp(modal / kg) + '/kg' : '-'}.`;
+}
+function buildGeminiContents(userText, imageDataUrl) {
+  const contents = [];
+  for (const m of db.chatHistory.slice(-7, -1).filter(x => x.text)) {
+    const role = m.role === 'assistant' ? 'model' : 'user';
+    if (!contents.length && role === 'model') continue;
+    if (contents.length && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += '\n' + m.text;
+    else contents.push({ role, parts: [{ text: m.text }] });
+  }
+  const fp = [{ text: userText }];
+  if (imageDataUrl && imageDataUrl.includes(',')) {
+    const [head, b64] = imageDataUrl.split(','), mime = (head.match(/data:(.*?);base64/) || [])[1] || 'image/jpeg';
+    fp.push({ inline_data: { mime_type: mime, data: b64 } });
+  }
+  if (contents.length && contents[contents.length - 1].role === 'user') contents[contents.length - 1].parts.push(...fp);
+  else contents.push({ role: 'user', parts: fp });
+  return contents;
+}
+async function callGeminiAPI(text, imgUrl) {
+  const key = getAiKey(), model = (db.settings.aiModel || DEFAULT_AI_MODEL).trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ system_instruction: { parts: [{ text: buildFarmContextPrompt() }] }, contents: buildGeminiContents(text, imgUrl), generationConfig: { temperature: 0.45, maxOutputTokens: 1024 } }) });
+    if (!res.ok) { const ej = await res.json().catch(() => ({})); throw new Error(ej?.error?.message || `HTTP ${res.status}`); }
+    const data = await res.json();
+    const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+    if (!out) throw new Error('Respon kosong'); return out;
+  } finally { clearTimeout(timer); }
+}
+function localAIReply(text, hasImg) {
+  const q = (text || '').toLowerCase(), pl = activePlot(), hst = diffDays(pl.startDate), phase = getPhaseForHst(hst), parts = [];
+  if (hasImg) parts.push('**Catatan Foto (Offline):** Mode lokal belum bisa membaca gambar. Simpan ke **Dokter → Logbook Foto**, lalu aktifkan sinyal & API key Gemini untuk analisa visual awal.');
+  const pdMatch = db.pestsDiseases.filter(p =>
+    q.includes(p.name.toLowerCase().split(' ')[0]) ||
+    (p.id === 'pd1' && /thrip|trip|keriting|keperak/.test(q)) ||
+    (p.id === 'pd2' && /kutu kebul|bemisia/.test(q)) ||
+    (p.id === 'pd3' && /tungau|mite|sendok/.test(q)) ||
+    (p.id === 'pd4' && /lalat buah/.test(q)) ||
+    (p.id === 'pd5' && /ulat|gerekan/.test(q)) ||
+    (p.id === 'pd6' && /patek|antrak|busuk buah/.test(q)) ||
+    (p.id === 'pd7' && /phytop|busuk batang|busuk daun/.test(q)) ||
+    (p.id === 'pd8' && /layu|fusarium|bakteri/.test(q)) ||
+    (p.id === 'pd9' && /virus|kuning|gemini|kerdil/.test(q))
+  );
+  pdMatch.slice(0, 2).forEach(p => parts.push(`**${p.name}** (${p.kind.toUpperCase()} • ${p.loc})\n- Gejala: ${p.symptoms}\n- Rotasi: ${p.rotations.map(r => `${r.group} (${r.active})`).join(', ')}\n- Organik: ${p.organic} | PHI: ${p.phi}`));
+  if (/agenda|jadwal|hari ini|hst|sop|fase/.test(q)) {
+    const up = []; db.sopPhases.forEach(ph => ph.tasks.forEach(t => { if (!db.sopLogs[pl.id + '_' + t.id] && t.hst <= hst + 10) up.push(`- **${t.hst} HST:** ${t.title}`); }));
+    parts.push(`**${pl.name}:** **${hst} HST** (${phase.name}, fokus: ${phase.hara}).\n${up.length ? up.slice(0, 5).join('\n') : 'Agenda s.d. +10 HST sudah selesai.'}`);
+  }
+  if (/cuaca|hujan|mendung|cerah|lembap|risiko/.test(q)) {
+    parts.push(db.settings.weather === 'cerah' ? '**Cuaca Cerah:** Aman semprot pagi/sore. Waspada thrips & tungau.' : `**Cuaca ${db.settings.weather.toUpperCase()}:** Risiko patek & phytophthora naik. Kurangi N, jaga drainase, tambahkan perekat.`);
+  }
+  if (/rotasi|irac|frac|kebal|riwayat/.test(q)) {
+    const ls = db.rotationLogs.filter(l => l.plotId === pl.id).slice(0, 3);
+    parts.push(ls.length ? `**Rotasi Terakhir:**\n${ls.map(l => `- ${l.date}: ${l.target} — **${l.groupCode}** (${l.active})`).join('\n')}\nHindari ulang **${ls[0].groupCode}** berturut-turut.` : 'Belum ada riwayat rotasi tercatat.');
+  }
+  if (/modal|biaya|hpp|bep|laba|rugi|omzet|panen|evaluasi|usaha/.test(q)) {
+    const m = db.expenses.filter(x => x.plotId === pl.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+    const hv = db.harvests.filter(x => x.plotId === pl.id), kg = hv.reduce((a, b) => a + Number(b.kg || 0), 0), oz = hv.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+    parts.push(`**Evaluasi ${pl.name}:** Modal **${fmtRp(m)}** | Panen **${fmtNum(kg)} kg** | Omzet **${fmtRp(oz)}** | Laba/Rugi **${fmtRp(oz - m)}** | HPP **${kg > 0 ? fmtRp(m / kg) + '/kg' : '-'}** | BEP **${kg > 0 && oz > 0 ? fmtNum(m / (oz / kg)) + ' kg' : '-'}**`);
+  }
+  if (/poc|organik|asam amino|ikan|kedelai|molase|ferment/.test(q)) {
+    const act = db.fermentLogs.filter(b => !b.done), rec = db.pocRecipes[0];
+    let s = act.length ? '**Fermentasi Aktif:**\n' + act.map(b => `- ${b.name} (${b.scale}×): Hari ${Math.max(0, diffDays(b.batchDate))}/${b.targetDays}`).join('\n') : 'Belum ada fermentasi aktif.';
+    if (/asam amino|ikan|kedelai|resep/.test(q) && rec) s += `\n\n**${rec.name} (1×):**\n` + rec.ingredients.map(i => `- ${i.name}: ${i.qty} ${i.unit}`).join('\n');
+    parts.push(s);
+  }
+  if (/campur|mix|urutan|gumpal|cano3|mkp|takar|tangki/.test(q)) parts.push('**Urutan Campur Aman:** 1. WP/WDG/SP → 2. SC → 3. SL → 4. EC → 5. Cair/POC → 6. Perekat.\n**Larangan:** CaNO3 + MKP/NPK pekat; Tembaga (M01) + hayati.');
+  return parts.length ? parts.join('\n\n') : `**Asisten Lokal Offline** (${pl.name}, ${hst} HST). Coba tanya: agenda hari ini, risiko cuaca, cek rotasi, evaluasi HPP, resep asam amino, urutan campur, atau nama hama/penyakit.`;
+}
+async function sendChatMessage() {
+  if (chatBusy) return;
+  const inp = document.getElementById('chat-input'); let text = inp.value.trim(); const hasImg = !!chatPending.dataUrl;
+  if (!text && !hasImg) return;
+  if (!text && hasImg) text = 'Analisa gejala tanaman cabai pada foto ini, dugaan awal, ciri pembeda, serta saran rotasi aman.';
+  let photoRef = null; const rawUrl = chatPending.dataUrl;
+  if (hasImg) { photoRef = chatPending.existingPhotoId || uid('chat'); if (!chatPending.existingPhotoId) await PhotoDB.put(photoRef, rawUrl); }
+  db.chatHistory.push({ id: uid('cm'), role: 'user', text, photoRef, time: todayISO() });
+  inp.value = ''; clearChatAttachment(); chatBusy = true; document.getElementById('chat-send-btn').disabled = true; renderChatMessages();
+  let reply = '', source = 'local', note = '';
+  if ((db.settings.aiMode || 'auto') === 'auto' && getAiKey() && navigator.onLine) {
+    try { reply = await callGeminiAPI(text, rawUrl); source = 'gemini'; }
+    catch (err) { reply = localAIReply(text, hasImg); source = 'local'; note = 'Fallback lokal: ' + (err.name === 'AbortError' ? 'timeout' : String(err.message || 'error').slice(0, 48)); }
+  } else { reply = localAIReply(text, hasImg); if (!navigator.onLine && (db.settings.aiMode || 'auto') === 'auto') note = 'Offline'; }
+  db.chatHistory.push({ id: uid('cm'), role: 'assistant', text: reply, source, note, time: todayISO() });
+  if (db.chatHistory.length > 40) db.chatHistory = db.chatHistory.slice(-40);
+  chatBusy = false; document.getElementById('chat-send-btn').disabled = false; saveDB(); updateChatModeIndicator(); renderChatMessages();
+}
+
+/* ====== SETTINGS, BACKUP, CSV, ICONS ====== */
+function toggleApiKeyVis() { const i = document.getElementById('set-ai-key'); i.type = i.type === 'password' ? 'text' : 'password'; }
+function saveAISettings() {
+  db.settings.aiMode = document.getElementById('set-ai-mode').value || 'auto';
+  db.settings.aiModel = document.getElementById('set-ai-model').value.trim() || DEFAULT_AI_MODEL;
+  setAiKey(document.getElementById('set-ai-key').value); saveDB(); updateChatModeIndicator(); showToast('Setelan AI disimpan');
+}
+function clearApiKey() {
+  if (!confirm('Hapus Gemini API key dari HP ini?')) return;
+  setAiKey(''); document.getElementById('set-ai-key').value = ''; document.getElementById('ai-test-result').textContent = 'API key dihapus.'; updateChatModeIndicator();
+}
+async function testGeminiConnection() {
+  saveAISettings(); const el = document.getElementById('ai-test-result'), k = getAiKey(), m = db.settings.aiModel || DEFAULT_AI_MODEL;
+  if (!k) { el.textContent = '⚠️ Isi API key dulu.'; return; }
+  if (!navigator.onLine) { el.textContent = '📵 Perangkat offline.'; return; }
+  el.textContent = `Menguji "${m}"...`;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Balas: OK' }] }], generationConfig: { maxOutputTokens: 15 } })
+    });
+    if (!r.ok) { const ej = await r.json().catch(() => ({})); throw new Error(ej?.error?.message || `HTTP ${r.status}`); }
+    el.innerHTML = `<span style="color:var(--green-2);font-weight:700">✔ Sukses! Model "${esc(m)}" aktif.</span>`;
+  } catch (e) { el.innerHTML = `<span style="color:var(--red-txt);font-weight:600">✕ Gagal: ${esc(e.message)}</span>`; }
+}
+function saveSettings() {
+  db.settings.defaultTankL = Math.max(1, Number(document.getElementById('set-tank').value) || 16);
+  db.settings.defaultPop = Math.max(1, Number(document.getElementById('set-pop').value) || 1000);
+  ui.calcTankL = db.settings.defaultTankL; saveDB(); closeModal('modal-settings'); showToast('Pengaturan disimpan'); renderAll();
+}
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+function rrPath(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function downloadPngIcons() {
+  [192, 512].forEach((sz, idx) => {
+    const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+    const ctx = c.getContext('2d'); ctx.scale(sz / 512, sz / 512);
+    const g = ctx.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#166534'); g.addColorStop(1, '#0D3B20');
+    ctx.fillStyle = g; rrPath(ctx, 0, 0, 512, 512, 108); ctx.fill();
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 12; rrPath(ctx, 28, 28, 456, 456, 86); ctx.stroke();
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.moveTo(174, 166); ctx.lineTo(194, 106); ctx.lineTo(256, 140); ctx.lineTo(318, 106); ctx.lineTo(338, 166); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.ellipse(266, 212, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.moveTo(294, 218); ctx.bezierCurveTo(328, 242, 328, 336, 254, 402); ctx.bezierCurveTo(220, 432, 178, 430, 162, 414); ctx.bezierCurveTo(188, 394, 214, 358, 228, 310); ctx.bezierCurveTo(242, 262, 246, 216, 294, 218); ctx.closePath(); ctx.fill();
+    setTimeout(() => c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `icon-${sz}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }, 'image/png'), idx * 450);
+  });
+  showToast('Mengunduh icon-192.png & icon-512.png');
+}
+async function exportJSON(withPhotos) {
+  const payload = JSON.parse(JSON.stringify(db));
+  if (withPhotos) {
+    showToast('Menyiapkan backup lengkap + foto...');
+    const emb = {}, ids = new Set([...(payload.photoLogs || []).map(p => p.id), ...(payload.chatHistory || []).map(m => m.photoRef).filter(Boolean)]);
+    for (const id of ids) { const u = await PhotoDB.get(id); if (u) emb[id] = u; }
+    (payload.photoLogs || []).forEach(p => { delete p.inlineDataUrl; });
+    payload._embeddedPhotos = emb;
+  }
+  downloadFile(withPhotos ? `king-cabe-lengkap-${todayISO()}.json` : `king-cabe-backup-${todayISO()}.json`, JSON.stringify(payload, null, withPhotos ? 0 : 2), 'application/json');
+  showToast(withPhotos ? 'Backup JSON + Foto diunduh' : 'Backup JSON ringan diunduh');
+}
+function importJSON(ev) {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    try {
+      const p = JSON.parse(e.target.result);
+      if (!p.plots || !p.sopPhases) throw new Error('Format salah');
+      const emb = p._embeddedPhotos || null; delete p._embeddedPhotos;
+      if (!Array.isArray(p.photoLogs)) p.photoLogs = [];
+      if (!Array.isArray(p.chatHistory)) p.chatHistory = [];
+      if (!p.settings) p.settings = {};
+      p.settings.theme = p.settings.theme || 'auto'; p.settings.aiMode = p.settings.aiMode || 'auto'; p.settings.aiModel = p.settings.aiModel || DEFAULT_AI_MODEL;
+      if (emb) {
+        let c = 0;
+        for (const [id, u] of Object.entries(emb)) {
+          if (!u) continue; const mode = await PhotoDB.put(id, u), meta = p.photoLogs.find(x => x.id === id);
+          if (meta) { if (mode === 'inline') meta.inlineDataUrl = u; else delete meta.inlineDataUrl; }
+          c++;
+        }
+        showToast(`Restore sukses (+${c} foto)`);
+      } else showToast('Restore teks sukses');
+      db = p; saveDB(); applyTheme(); closeModal('modal-settings'); renderAll();
+    } catch (err) { showToast('File JSON tidak valid'); }
+  };
+  r.readAsText(f);
+}
+function exportCSV() {
+  const rows = [['Tipe','Blok','Tanggal','Kategori/Grade','Item/Kg','Nominal/Harga','Total']], map = Object.fromEntries(db.plots.map(p => [p.id, p.name]));
+  const cEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  db.harvests.forEach(h => rows.push(['Panen', cEsc(map[h.plotId]), h.date, h.grade, h.kg, h.pricePerKg, h.kg * h.pricePerKg]));
+  db.expenses.forEach(e => rows.push(['Biaya', cEsc(map[e.plotId]), e.date, e.category, cEsc(e.item), e.amount, -e.amount]));
+  downloadFile(`king-cabe-rekap-${todayISO()}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+  showToast('Rekap CSV diunduh');
+}
+function exportPhotosCSV() {
+  const rows = [['ID','Blok','Tanggal','HST','Bagian','Dugaan','Keparahan','Status','Bedeng','Perlakuan','Catatan','Kasus Awal','KB']], map = Object.fromEntries(db.plots.map(p => [p.id, p.name]));
+  const cEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  db.photoLogs.forEach(p => rows.push([p.id, cEsc(map[p.plotId]), p.date, p.hst, p.part, cEsc(p.diagnosis), p.severity, p.status, cEsc(p.spot), cEsc(p.action), cEsc(p.notes), p.followUpOf || '', p.sizeKB || 0]));
+  downloadFile(`king-cabe-log-foto-${todayISO()}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+  showToast('CSV Log Foto diunduh');
+}
+async function resetDB() {
+  if (!confirm('Reset semua data & hapus seluruh foto di King cabe? (API key tidak ikut terhapus)')) return;
+  await PhotoDB.clear(); db = createDefaultDB(); saveDB(); applyTheme(); closeModal('modal-settings');
+  ui.sopPhase = null; ui.calcTankL = db.settings.defaultTankL; ui.calcPop = db.plots[0].population; renderAll(); showToast('Data direset');
+}
+
+function renderAll() {
+  if (ui.tab === 'home') renderHome();
+  else if (ui.tab === 'sop') renderSOP();
+  else if (ui.tab === 'calc') renderCalc();
+  else if (ui.tab === 'poc') renderPOC();
+  else if (ui.tab === 'doc') renderDoc();
+  else if (ui.tab === 'panen') renderPanen();
+}
+
+applyTheme();
+registerPWA();
+updateNetworkBadge();
+renderAll();
+</script>
+</body>
+</html>
