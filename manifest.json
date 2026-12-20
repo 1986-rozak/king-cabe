@@ -1,17 +1,20 @@
 {
-  "name": "King cabe — Asisten Budidaya Cabai",
+  "name": "King cabe v1.5 — Asisten Budidaya Cabai",
   "short_name": "King cabe",
-  "description": "Aplikasi offline manajemen cabai, kalkulator semprot/kocor, POC, logbook foto gejala, analisa panen PDF, dan Chat AI Hybrid.",
-  "start_url": "./",
+  "description": "Asisten budidaya cabai presisi dengan SOP fase tanam, kalkulator pupuk kocor & spray, resep POC/asam amino, dokter tanaman IRAC/FRAC, analisis panen, cuaca real-time, dan Full AI Gemini.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0E1511",
+  "background_color": "#F4F6F2",
   "theme_color": "#14532D",
   "lang": "id",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

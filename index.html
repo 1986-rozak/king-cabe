@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.1 — Asisten Budidaya Cabai (Full AI)</title>
+<title>King cabe v1.5 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -272,6 +272,106 @@
   table.mini { width: 100%; border-collapse: collapse; font-size: 12px; }
   table.mini th, table.mini td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
   table.mini td.r, table.mini th.r { text-align: right; }
+  /* ====== MODUL ZONA WAKTU & CUACA (THEME-AWARE) ====== */
+  .wx-clock-hero {
+    background: linear-gradient(135deg, #0D381E 0%, #14532D 70%, #166534 100%);
+    color: #FFFFFF; border-radius: 12px; padding: 12px 13px; position: relative; overflow: hidden;
+    border-bottom: 2.5px solid #D97706; margin-bottom: 10px;
+  }
+  .wx-clock-hero::after {
+    content: ""; position: absolute; right: -24px; top: -24px; width: 96px; height: 96px;
+    border-radius: 50%; background: rgba(245, 158, 11, 0.16); pointer-events: none;
+  }
+  .wx-clock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+  .wx-time-row { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .wx-time { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .4px; line-height: 1.05; }
+  .wx-tz-badge { font-size: 10.5px; font-weight: 800; background: #D97706; color: #fff; padding: 2px 8px; border-radius: 999px; }
+  .wx-date-line { font-size: 11.5px; color: #D1FAE5; margin-top: 3px; position: relative; z-index: 1; }
+  .wx-win-badge {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; position: relative; z-index: 1;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+    padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; color: #FEF3C7;
+  }
+  .wx-status-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.25); color: #fff; white-space: nowrap; flex-shrink: 0;
+  }
+  .wx-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+  .wx-dot.cache { background: #FBBF24; }
+  .wx-dot.loading { background: #60A5FA; animation: wx-pulse 1s infinite; }
+  .wx-dot.error { background: #F87171; }
+  @keyframes wx-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.85); } }
+  .wx-tz-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+  @media (max-width: 380px) { .wx-tz-grid { grid-template-columns: repeat(3, 1fr); } }
+  .wx-tz-btn {
+    min-height: 31px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 10.5px; font-weight: 700; border-radius: 8px; cursor: pointer; padding: 3px 4px;
+  }
+  .wx-tz-btn.active { background: var(--green-btn); color: #fff; border-color: var(--green-btn); }
+  .wx-hero-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 9px; border-bottom: 1px dashed var(--border); margin-bottom: 9px;
+  }
+  .wx-hero-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .wx-ico { font-size: 36px; line-height: 1; flex-shrink: 0; }
+  .wx-temp { font-size: 29px; font-weight: 800; line-height: 1; color: var(--green); font-variant-numeric: tabular-nums; }
+  .wx-cond { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .wx-loc { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; }
+  .wx-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+  @media (max-width: 420px) { .wx-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .wx-mbox { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+  .wx-mbox label { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .wx-mbox b { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .wx-spray-box {
+    border-radius: 11px; padding: 9px 11px; margin-bottom: 9px;
+    background: var(--green-soft); border: 1px solid var(--border); border-left: 4px solid #16A34A; color: var(--green-txt);
+  }
+  .wx-spray-box.warn { background: var(--gold-soft); border-left-color: #D97706; color: var(--gold-txt); }
+  .wx-spray-box.stop { background: var(--red-soft); border-left-color: #DC2626; color: var(--red-txt); }
+  .wx-spray-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+  .wx-spray-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #166534; color: #fff; }
+  .wx-spray-box.warn .wx-spray-pill { background: #D97706; }
+  .wx-spray-box.stop .wx-spray-pill { background: #C81E1E; }
+  .wx-hourly-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 5px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .wx-hour-card {
+    flex: 0 0 74px; scroll-snap-align: start; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 7px 5px; text-align: center; font-size: 11px;
+  }
+  .wx-hour-card.ideal { background: var(--green-soft); border-color: #16A34A; }
+  .wx-hour-badge { display: inline-block; margin-top: 3px; font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: #166534; color: #fff; }
+  .wx-risk-item { border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-bottom: 7px; background: var(--item-bg); }
+  .wx-risk-item:last-child { margin-bottom: 0; }
+  .wx-bar-track { width: 100%; height: 7px; background: var(--seg-bg); border-radius: 999px; overflow: hidden; margin: 5px 0; }
+  .wx-bar-fill { height: 100%; border-radius: 999px; }
+  .wx-daily-row {
+    display: grid; grid-template-columns: 1.35fr 0.5fr 0.85fr 0.95fr;
+    align-items: center; gap: 6px; padding: 8px 2px; border-bottom: 1px dashed var(--border); font-size: 12px;
+  }
+  .wx-daily-row:last-child { border-bottom: none; }
+  .wx-search-res { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 6px 0 8px; background: var(--card); }
+  .wx-search-item {
+    width: 100%; text-align: left; background: var(--card); color: var(--text); border: none;
+    border-bottom: 1px solid var(--border); padding: 9px 10px; cursor: pointer; font-size: 12.5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .wx-search-item:last-child { border-bottom: none; }
+  .wx-block-pill {
+    display: inline-flex; align-items: center; gap: 4px; background: var(--gold-soft);
+    border: 1px solid #D97706; color: var(--gold-txt); padding: 3px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .wx-block-pill button { border: none; background: transparent; color: inherit; font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 13px; }
+  .wx-codebox {
+    background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px; overflow-x: auto; line-height: 1.45; margin-top: 6px; white-space: pre;
+  }
+  .wx-meta-foot { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .wx-sun-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+  .wx-sun-item { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; font-size: 11.5px; }
+  .wx-stamp-pill { font-size: 10.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; display: inline-block; margin-top: 3px; }
+
   /* Print report layer (hidden on screen) */
   #print-report { display: none; }
   .rep-chk { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; cursor: pointer; }
@@ -317,7 +417,7 @@
     <div class="brand-logo">🌶️</div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.1 • Full AI</small>
+      <small>v1.5 • Full AI + Cuaca</small>
     </div>
   </div>
   <div class="top-actions">
@@ -416,6 +516,17 @@
       <div class="muted">Saat cetak PDF, laporan otomatis memakai latar putih A4 yang hemat tinta.</div>
     </div>
 
+        <div class="sep"></div>
+    <div class="card-title" style="margin-top:6px"><span>🕒 Zona Waktu &amp; Cuaca Real-Time</span></div>
+    <div class="stat" style="margin-bottom:8px">
+      <label>Lokasi &amp; Zona Waktu Aktif</label>
+      <b id="set-wx-info" style="font-size:12.5px">Memuat...</b>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <button class="btn btn-primary btn-sm" onclick="closeModal('modal-settings');openWeatherModal()">🌤️ Cuaca &amp; Lokasi</button>
+      <button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="kcClearWeatherCache()">🗑️ Hapus Cache Cuaca</button>
+    </div>
+
     <div class="sep"></div>
     <div class="card-title" style="margin-top:6px"><span>🖨️ Laporan PDF &amp; Ekspor</span></div>
     <div class="grid-2" style="margin-bottom:10px">
@@ -477,6 +588,108 @@
     </div>
     <button class="btn btn-outline btn-block" style="color:var(--red)" onclick="resetDB()">Reset ke Data Awal</button>
     <p class="muted" id="settings-storage-info" style="margin:10px 0 0"></p>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL ZONA WAKTU, CUACA & LOKASI LAHAN -->
+<div class="modal" id="modal-weather" onclick="if(event.target===this)closeModal('modal-weather')">
+  <div class="sheet">
+    <div class="card-title">
+      <span>🌦️ Zona Waktu &amp; Cuaca Real-Time</span>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-weather')">Tutup</button>
+    </div>
+
+    <div class="wx-clock-hero">
+      <div class="wx-clock-top">
+        <div class="wx-time-row">
+          <span class="wx-time" id="mwClockTime">--:--:--</span>
+          <span class="wx-tz-badge" id="mwTzBadge">WIB</span>
+        </div>
+        <span class="wx-status-pill"><span class="wx-dot loading" id="mwStatusDot"></span><span id="mwStatusText">Memuat</span></span>
+      </div>
+      <div class="wx-date-line" id="mwClockDate">Memuat tanggal...</div>
+      <div class="wx-win-badge" id="mwWindowBadge">⏳ Menghitung jadwal tanam...</div>
+    </div>
+
+    <div class="wx-tz-grid" role="group" aria-label="Pilih Zona Waktu">
+      <button type="button" class="wx-tz-btn" data-kc-tz="lokasi" onclick="kcSetTzMode('lokasi')">Ikut Lahan</button>
+      <button type="button" class="wx-tz-btn" data-kc-tz="perangkat" onclick="kcSetTzMode('perangkat')">Ikut HP</button>
+      <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Jakarta" onclick="kcSetTzMode('Asia/Jakarta')">WIB</button>
+      <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Makassar" onclick="kcSetTzMode('Asia/Makassar')">WITA</button>
+      <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Jayapura" onclick="kcSetTzMode('Asia/Jayapura')">WIT</button>
+    </div>
+
+    <div class="wx-sun-grid">
+      <div class="wx-sun-item"><span>🌅 Terbit</span><b id="mwSunrise">--:--</b></div>
+      <div class="wx-sun-item"><span>🌇 Terbenam</span><b id="mwSunset">--:--</b></div>
+    </div>
+
+    <div id="mw-weather-summary"></div>
+    <div id="mw-spray-banner"></div>
+
+    <div class="card" style="padding:11px;margin-bottom:10px">
+      <div class="card-title" style="font-size:13.5px"><span>⏱️ Prakiraan 12 Jam ke Depan</span><span class="muted" style="font-size:10.5px">Hijau = slot ideal semprot</span></div>
+      <div class="wx-hourly-strip" id="mwHourlyStrip"><div class="muted">Memuat prakiraan...</div></div>
+    </div>
+
+    <div class="card" style="padding:11px;margin-bottom:10px">
+      <div class="card-title" style="font-size:13.5px"><span>🛡️ Radar Risiko Cabai (Cuaca)</span><span class="muted" style="font-size:10.5px">Indikator dini</span></div>
+      <div id="mwRiskList"><div class="muted">Menunggu data cuaca...</div></div>
+    </div>
+
+    <div class="card" style="padding:11px;margin-bottom:10px">
+      <div class="card-title" style="font-size:13.5px"><span>📅 Prakiraan 5 Hari</span><span class="muted" style="font-size:10.5px">Suhu &amp; hujan</span></div>
+      <div id="mwDailyList"><div class="muted">Memuat prakiraan harian...</div></div>
+    </div>
+
+    <div class="card" style="padding:11px;margin-bottom:10px">
+      <div class="card-title" style="font-size:13.5px">
+        <span>📍 Lokasi &amp; Blok Lahan</span>
+        <select id="mwAutoRefreshSelect" onchange="kcSetAutoRefresh(this.value)" style="width:auto;min-height:32px;font-size:11.5px;padding:3px 7px">
+          <option value="0">Update: Manual</option>
+          <option value="15">Auto: 15 mnt</option>
+          <option value="30">Auto: 30 mnt</option>
+          <option value="60">Auto: 60 mnt</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-sm" id="mwGpsBtn" onclick="kcDetectGps()">📡 Deteksi GPS</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="kcToggleManualCoords()">🗺️ Koordinat Manual</button>
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <input type="search" id="mwSearchInput" placeholder="Cari desa/kecamatan/kota (mis. Tuban, Kediri)..." style="flex:1;min-height:38px" onkeydown="if(event.key==='Enter')kcSearchLocation()">
+        <button type="button" class="btn btn-gold btn-sm" onclick="kcSearchLocation()">Cari</button>
+      </div>
+      <div id="mwSearchResults" class="wx-search-res" style="display:none"></div>
+
+      <div class="muted" style="font-weight:700;margin:8px 0 5px">Pilih Cepat Wilayah (WIB / WITA / WIT):</div>
+      <div class="row-wrap" id="mwPresets" style="margin-bottom:8px"></div>
+
+      <div id="mwSavedBlocksWrap" style="display:none;margin-top:6px">
+        <div class="muted" style="font-weight:700;margin-bottom:4px">Blok Lahan Tersimpan:</div>
+        <div class="row-wrap" id="mwSavedBlocksList"></div>
+      </div>
+
+      <div id="mwManualPanel" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)">
+        <div class="muted" style="font-weight:700;margin-bottom:4px">Simpan Koordinat Manual (bisa salin dari Google Maps):</div>
+        <input type="text" id="mwManualName" placeholder="Nama Blok (mis. Blok A - Rawit Mulsa)" style="margin-bottom:6px;min-height:38px">
+        <div class="grid-2" style="margin-bottom:6px">
+          <input type="number" step="any" id="mwManualLat" placeholder="Latitude (cth -6.8976)" style="min-height:38px">
+          <input type="number" step="any" id="mwManualLon" placeholder="Longitude (cth 112.0649)" style="min-height:38px">
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary btn-sm" onclick="kcSaveManualBlock()">💾 Simpan &amp; Pakai</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="kcToggleManualCoords(false)">Tutup</button>
+        </div>
+      </div>
+      <div id="mwNoticeBox" class="alert" style="display:none;margin:8px 0 0;font-size:11.5px"></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:8px">
+      <button type="button" class="btn btn-soft btn-sm" onclick="kcCopyEnvStamp()">📋 Salin Stempel Log</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="kcToggleLiveJson()">🔍 Data Live JSON</button>
+    </div>
+    <div id="mwLiveJsonBox" class="wx-codebox" style="display:none"></div>
   </div>
 </div>
 
@@ -575,6 +788,7 @@
   <div class="sheet">
     <div class="card-title"><span id="pf-title">Catat Foto Gejala Baru</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-photo-form')">Tutup</button></div>
     <div id="pf-followup-banner" style="display:none"></div>
+    <div id="pf-env-stamp" class="muted" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:6px 9px;margin-bottom:8px;font-size:11px"></div>
     <div id="pf-capture-area">
       <div class="photo-preview-box" id="pf-preview"><div class="muted">Pilih Kamera atau Galeri. Foto dikompresi otomatis agar hemat memori HP.</div></div>
       <div id="pf-comp-info" class="muted" style="margin-bottom:8px;text-align:center;font-weight:600"></div>
@@ -660,18 +874,728 @@
 const DB_KEY = 'king_cabe_v1';
 const AI_KEY_STORAGE = 'king_cabe_gemini_key';
 const AI_KEY_SYNC_FLAG = 'king_cabe_key_sync_v14';
-const EMBEDDED_AI_KEY = 'AQ.Ab8RN6LUGJv6HMrqq_sh4rsvtm0AIE4Q3kfI97OD_QgO0uonVw';
+const EMBEDDED_AI_KEY = 'AQ.Ab8RN6KelVcuR9u4ArpacK7wcAODe0OtVXXAKOymVAue1Cp_9Q';
 const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
 const AI_TIMEOUT_MS = 60000;
 const PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2A3D32"/><text x="60" y="64" font-size="13" text-anchor="middle" fill="#D1DDD5" font-family="sans-serif">Foto</text></svg>');
 
-const todayISO = () => {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+/* ====== MODUL ZONA WAKTU & CUACA REAL-TIME (OPEN-METEO) ====== */
+const KC_WX_SETTINGS_KEY = 'kingcabe_weather_settings_v1';
+const KC_WX_CACHE_KEY = 'kingcabe_weather_cache_v1';
+const KC_WX_BLOCKS_KEY = 'kingcabe_weather_blocks_v1';
+const KC_WX_PRESETS = [
+  { name: 'Tuban, Jatim', lat: -6.8976, lon: 112.0649, tz: 'Asia/Jakarta' },
+  { name: 'Kediri, Jatim', lat: -7.8480, lon: 112.0178, tz: 'Asia/Jakarta' },
+  { name: 'Banyuwangi, Jatim', lat: -8.2192, lon: 114.3691, tz: 'Asia/Jakarta' },
+  { name: 'Brebes, Jateng', lat: -6.8706, lon: 109.0422, tz: 'Asia/Jakarta' },
+  { name: 'Magelang, Jateng', lat: -7.4797, lon: 110.2177, tz: 'Asia/Jakarta' },
+  { name: 'Garut, Jabar', lat: -7.2279, lon: 107.9087, tz: 'Asia/Jakarta' },
+  { name: 'Makassar, Sulsel', lat: -5.1477, lon: 119.4327, tz: 'Asia/Makassar' },
+  { name: 'Lombok Timur, NTB', lat: -8.6500, lon: 116.5333, tz: 'Asia/Makassar' },
+  { name: 'Jayapura, Papua', lat: -2.5916, lon: 140.6690, tz: 'Asia/Jayapura' }
+];
+const KC_WMO_MAP = {
+  0: { text: 'Cerah', icon: '☀️' },
+  1: { text: 'Cerah Berawan', icon: '🌤️' },
+  2: { text: 'Berawan Sebagian', icon: '⛅' },
+  3: { text: 'Mendung', icon: '☁️' },
+  45: { text: 'Berkabut', icon: '🌫️' },
+  48: { text: 'Kabut Lembap', icon: '🌫️' },
+  51: { text: 'Gerimis Ringan', icon: '🌦️' },
+  53: { text: 'Gerimis Sedang', icon: '🌦️' },
+  55: { text: 'Gerimis Lebat', icon: '🌧️' },
+  56: { text: 'Gerimis Dingin', icon: '🌦️' },
+  57: { text: 'Gerimis Dingin Lebat', icon: '🌧️' },
+  61: { text: 'Hujan Ringan', icon: '🌧️' },
+  63: { text: 'Hujan Sedang', icon: '🌧️' },
+  65: { text: 'Hujan Lebat', icon: '⛈️' },
+  66: { text: 'Hujan Dingin', icon: '🌧️' },
+  67: { text: 'Hujan Dingin Lebat', icon: '⛈️' },
+  80: { text: 'Hujan Lokal Ringan', icon: '🌦️' },
+  81: { text: 'Hujan Lokal Sedang', icon: '🌧️' },
+  82: { text: 'Hujan Lokal Deras', icon: '⛈️' },
+  95: { text: 'Badai Petir', icon: '⛈️' },
+  96: { text: 'Badai Petir & Es', icon: '⛈️' },
+  99: { text: 'Badai Petir Ekstrem', icon: '⛈️' }
 };
+function kcGetWmoInfo(code, isDay) {
+  if (code === 0 && isDay === 0) return { text: 'Cerah (Malam)', icon: '🌙' };
+  if (code === 1 && isDay === 0) return { text: 'Berawan Tipis', icon: '🌙' };
+  return KC_WMO_MAP[code] || { text: 'Berawan', icon: '⛅' };
+}
+function kcLoadJson(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch (e) { return fallback; }
+}
+function kcSaveJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+let kcSettings = Object.assign(
+  { location: { ...KC_WX_PRESETS[0] }, tzMode: 'lokasi', autoRefreshMin: 30, manualWeather: false },
+  kcLoadJson(KC_WX_SETTINGS_KEY, {})
+);
+if (!kcSettings.location || typeof kcSettings.location.lat !== 'number' || typeof kcSettings.location.lon !== 'number') {
+  kcSettings.location = { ...KC_WX_PRESETS[0] };
+}
+let kcCache = kcLoadJson(KC_WX_CACHE_KEY, null);
+let kcSavedBlocks = kcLoadJson(KC_WX_BLOCKS_KEY, []);
+if (!Array.isArray(kcSavedBlocks)) kcSavedBlocks = [];
+let kcAutoTimer = null;
+let kcIsFetching = false;
+let kcStatusState = { state: 'loading', label: 'Memuat' };
+let kcLastAnalysis = null;
+let kcLastSearchResults = [];
+
+function kcGetActiveTimeZone() {
+  if (kcSettings.tzMode === 'perangkat') {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
+  }
+  if (kcSettings.tzMode === 'lokasi') {
+    return (kcCache && kcCache.data && kcCache.data.timezone) || kcSettings.location.tz || 'Asia/Jakarta';
+  }
+  return kcSettings.tzMode || 'Asia/Jakarta';
+}
+function kcGetTzShortLabel(tz) {
+  if (tz === 'Asia/Jakarta' || tz === 'Asia/Pontianak') return 'WIB';
+  if (tz === 'Asia/Makassar' || tz === 'Asia/Ujung_Pandang') return 'WITA';
+  if (tz === 'Asia/Jayapura') return 'WIT';
+  try {
+    const parts = new Intl.DateTimeFormat('id-ID', { timeZone: tz, timeZoneName: 'short' }).formatToParts(new Date());
+    const found = parts.find(p => p.type === 'timeZoneName');
+    return found ? found.value : tz;
+  } catch (e) { return tz; }
+}
+function kcIsoDateInTz(dateObj, tz) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(dateObj);
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch (e) {}
+  return new Date(dateObj.getTime() - dateObj.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function kcGetHourInTz(dateObj, tz) {
+  try { return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(dateObj), 10) % 24; }
+  catch (e) { return dateObj.getHours(); }
+}
+function kcGetMinuteInTz(dateObj, tz) {
+  try { return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: tz, minute: '2-digit' }).format(dateObj), 10); }
+  catch (e) { return dateObj.getMinutes(); }
+}
+function kcGetFarmingWindow(hour, minute) {
+  const dec = hour + minute / 60;
+  if (dec >= 5.5 && dec < 9.5) return '🌿 Jendela Pagi Ideal (Semprot & Kocor)';
+  if (dec >= 9.5 && dec < 10.5) return '🌤️ Transisi Siang (Percepat Semprot)';
+  if (dec >= 10.5 && dec < 15.0) return '🔥 Terik Siang (Hindari Semprot Daun)';
+  if (dec >= 15.0 && dec < 17.5) return '🌇 Jendela Sore Alternatif (Cek Hujan)';
+  if (dec >= 17.5 && dec < 19.0) return '🌆 Senja (Evaluasi & Tutup Lahan)';
+  return '🌙 Malam (Cek Embun & Persiapan Besok)';
+}
+function kcFormatShortTime(isoStr) {
+  if (!isoStr || typeof isoStr !== 'string') return '--:--';
+  const m = isoStr.match(/T(\d{2}:\d{2})/);
+  return m ? m[1] : isoStr.slice(-5);
+}
+function kcFormatAge(ts) {
+  if (!ts) return 'Belum diperbarui';
+  const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  const tz = kcGetActiveTimeZone();
+  let stamp = '';
+  try {
+    stamp = new Intl.DateTimeFormat('id-ID', {
+      timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(new Date(ts)).replace(/\./g, ':');
+  } catch (e) { stamp = new Date(ts).toLocaleString('id-ID'); }
+  const rel = diffMin < 1 ? 'baru saja' : diffMin < 60 ? `${diffMin} mnt lalu` : `${Math.floor(diffMin / 60)} jam lalu`;
+  return `Update: ${stamp} (${rel})`;
+}
+function kcGetTimestampObj() {
+  const now = new Date();
+  const tz = kcGetActiveTimeZone();
+  const tzLabel = kcGetTzShortLabel(tz);
+  let datePart = '', timePart = '';
+  try {
+    datePart = new Intl.DateTimeFormat('id-ID', { timeZone: tz, day: '2-digit', month: 'short', year: 'numeric' }).format(now);
+    timePart = new Intl.DateTimeFormat('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now).replace(/\./g, ':');
+  } catch (e) {
+    datePart = now.toLocaleDateString('id-ID');
+    timePart = now.toTimeString().slice(0, 5);
+  }
+  return {
+    iso: now.toISOString(),
+    isoDate: kcIsoDateInTz(now, tz),
+    timezone: tz,
+    tzLabel,
+    timeLabel: `${timePart} ${tzLabel}`,
+    label: `${datePart} ${timePart} ${tzLabel}`
+  };
+}
+function kcMapWmoToSimpleWeather(c) {
+  if (!c) return 'cerah';
+  const rainNow = Number(c.rain ?? c.precipitation ?? 0);
+  const code = Number(c.weather_code ?? 0);
+  const cloud = Number(c.cloud_cover ?? 0);
+  if (rainNow >= 0.2 || [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)) return 'hujan';
+  if (cloud >= 70 || [2,3,45,48].includes(code)) return 'mendung';
+  return 'cerah';
+}
+function kcFindCurrentHourlyIdx(data) {
+  if (!data || !data.hourly || !Array.isArray(data.hourly.time) || !data.hourly.time.length) return 0;
+  const currTime = data.current && data.current.time ? String(data.current.time).slice(0, 13) : '';
+  if (currTime) {
+    const idx = data.hourly.time.findIndex(t => String(t).slice(0, 13) === currTime);
+    if (idx >= 0) return idx;
+  }
+  return 0;
+}
+function kcAnalyzeAgronomy(data) {
+  const c = data.current || {}, h = data.hourly || {}, d = data.daily || {};
+  const idx = kcFindCurrentHourlyIdx(data);
+  const temp = Number(c.temperature_2m ?? 28);
+  const rh = Number(c.relative_humidity_2m ?? 70);
+  const rainNow = Number(c.rain ?? c.precipitation ?? 0);
+  const wind = Number(c.wind_speed_10m ?? 0);
+  const cloud = Number(c.cloud_cover ?? 50);
+
+  const probs3h = (h.precipitation_probability || []).slice(idx, idx + 3).map(v => Number(v || 0));
+  const rainProb3h = probs3h.length ? Math.max(...probs3h) : 0;
+  const rainSum3h = (h.precipitation || []).slice(idx, idx + 3).reduce((a, b) => a + Number(b || 0), 0);
+  const rainSumToday = Number((d.precipitation_sum && d.precipitation_sum[0]) || 0);
+  const rainSumNext2d = (d.precipitation_sum || []).slice(0, 2).reduce((a, b) => a + Number(b || 0), 0);
+
+  const tz = kcGetActiveTimeZone(), now = new Date();
+  const hourDec = kcGetHourInTz(now, tz) + kcGetMinuteInTz(now, tz) / 60;
+
+  let spray = { status: 'AMAN', css: '', title: 'Aman untuk Semprot & Kocor', desc: '' };
+  const reasons = [];
+  if (rainNow >= 0.3 || rainSum3h >= 2.0 || rainProb3h >= 70) {
+    spray.status = 'TUNDA'; spray.css = 'stop'; spray.title = 'Tunda Semprot Daun';
+    reasons.push(rainNow >= 0.3 ? `sedang hujan (${rainNow.toFixed(1)} mm)` : `peluang hujan 3 jam tinggi (${rainProb3h}%)`);
+    spray.desc = `Disarankan tunda karena ${reasons.join(' & ')}. Larutan berisiko tercuci sebelum terserap; pantau slot hijau di prakiraan 12 jam. Untuk kocor akar, sesuaikan kelembapan bedengan.`;
+  } else if (wind >= 18) {
+    spray.status = 'TUNDA'; spray.css = 'stop'; spray.title = 'Tunda Semprot — Angin Kencang';
+    spray.desc = `Kecepatan angin ${wind.toFixed(1)} km/j berisiko tinggi membuat kabut semprot melayang (drift) dan tidak merata ke daun cabai.`;
+  } else if (hourDec >= 10.5 && hourDec < 15.0 && temp >= 31 && cloud < 70) {
+    spray.status = 'WASPADA'; spray.css = 'warn'; spray.title = 'Tunggu Sore untuk Semprot Daun';
+    spray.desc = `Suhu terik (${temp.toFixed(1)}°C) di jam siang mempercepat penguapan & rawan fitotoksik. Jadwalkan ulang pukul 15.00–17.30.`;
+  } else if (rainProb3h >= 40 || wind >= 12) {
+    spray.status = 'WASPADA'; spray.css = 'warn';
+    const notes = [];
+    if (rainProb3h >= 40) notes.push(`peluang hujan 3 jam ${rainProb3h}% (tambahkan perekat-perata sesuai label)`);
+    if (wind >= 12) notes.push(`angin sedang ${wind.toFixed(1)} km/j (nozel agak kasar & dekatkan ke tajuk)`);
+    spray.title = 'Boleh Semprot dengan Waspada';
+    spray.desc = `Cukup aman, perhatikan: ${notes.join('; ')}.`;
+  } else {
+    const isIdealClock = (hourDec >= 5.5 && hourDec < 10.0) || (hourDec >= 15.0 && hourDec < 17.5);
+    spray.desc = isIdealClock
+      ? `Angin tenang (${wind.toFixed(1)} km/j), suhu ${temp.toFixed(1)}°C, peluang hujan 3 jam ${rainProb3h}%. Cocok untuk aplikasi sesuai SOP.`
+      : `Cuaca mendukung (angin ${wind.toFixed(1)} km/j, peluang hujan ${rainProb3h}%). Paling efektif pagi (06.00–09.30) atau sore (15.00–17.30).`;
+  }
+
+  let fungalScore = 20;
+  if (rh >= 85) fungalScore += 40; else if (rh >= 75) fungalScore += 25; else if (rh >= 65) fungalScore += 10;
+  if (rainSumToday >= 10 || rainNow > 0) fungalScore += 25; else if (rainSumToday >= 2 || rainProb3h >= 50) fungalScore += 15;
+  if (temp >= 23 && temp <= 30) fungalScore += 15;
+  fungalScore = Math.min(98, fungalScore);
+
+  let wiltScore = 15;
+  if (rainSumNext2d >= 25) wiltScore += 45; else if (rainSumNext2d >= 10) wiltScore += 28; else if (rainSumToday >= 3) wiltScore += 15;
+  if (rh >= 80) wiltScore += 20;
+  if (temp >= 24 && temp <= 32) wiltScore += 15;
+  wiltScore = Math.min(96, wiltScore);
+
+  let pestScore = 15;
+  if (temp >= 31) pestScore += 35; else if (temp >= 28) pestScore += 22;
+  if (rh < 60) pestScore += 32; else if (rh < 72) pestScore += 18;
+  if (rainSumToday < 0.5 && cloud < 50) pestScore += 15;
+  pestScore = Math.min(95, pestScore);
+
+  const toLevel = s => s >= 65
+    ? { label: 'TINGGI', cls: 'red', color: '#C81E1E' }
+    : s >= 40 ? { label: 'SEDANG', cls: 'gold', color: '#D97706' }
+    : { label: 'RENDAH', cls: '', color: '#166534' };
+
+  const risks = [
+    {
+      name: '🍄 Antraknosa (Patek) & Jamur Daun', score: fungalScore, level: toLevel(fungalScore),
+      note: fungalScore >= 65 ? 'Lembap & basah tinggi. Inspeksi buah/pucuk, jaga drainase & rotasi FRAC sesuai Dokter Cabai.'
+        : fungalScore >= 40 ? 'Pantau kelembapan tajuk; hindari air menggenang di daun menjelang malam.'
+        : 'Tekanan jamur relatif rendah. Pertahankan sirkulasi udara tajuk.'
+    },
+    {
+      name: '🥀 Layu / Busuk Batang & Akar', score: wiltScore, level: toLevel(wiltScore),
+      note: wiltScore >= 65 ? 'Hujan 2 hari tinggi. Cek saluran parit agar tidak menggenang & kurangi volume kocor air.'
+        : wiltScore >= 40 ? 'Waspada cekungan bedengan bila hujan lokal berulang.'
+        : 'Kelembapan tanah relatif terkendali.'
+    },
+    {
+      name: '🦟 Thrips, Tungau & Kutu Kebul', score: pestScore, level: toLevel(pestScore),
+      note: pestScore >= 65 ? 'Cuaca panas-kering memicu hama pengisap. Periksa balik daun muda & keriting pucuk rutin.'
+        : pestScore >= 40 ? 'Lakukan pengamatan berkala di pucuk & tepi lahan.'
+        : 'Populasi hama kering cenderung melambat saat lembap/berawan.'
+    }
+  ];
+  return { spray, risks, rainProb3h, rainSumToday, rainNow };
+}
+function kcGetEnvSnapshotText() {
+  const ts = kcGetTimestampObj();
+  if (kcCache && kcCache.data && kcCache.data.current) {
+    const c = kcCache.data.current;
+    const wmo = kcGetWmoInfo(c.weather_code, c.is_day);
+    const analysis = kcLastAnalysis || kcAnalyzeAgronomy(kcCache.data);
+    return `${wmo.text} • ${Math.round(c.temperature_2m)}°C • RH ${Math.round(c.relative_humidity_2m ?? 0)}% • Angin ${Number(c.wind_speed_10m ?? 0).toFixed(1)} km/j • ${analysis.spray.status}`;
+  }
+  const manualW = (typeof db !== 'undefined' && db && db.settings && db.settings.weather) ? db.settings.weather : 'cerah';
+  return `Mode Manual: ${manualW} (belum ada cache live) • ${ts.tzLabel}`;
+}
+function kcBuildExportPayload() {
+  const analysis = (kcCache && kcCache.data) ? (kcLastAnalysis || kcAnalyzeAgronomy(kcCache.data)) : null;
+  return {
+    timestamp: kcGetTimestampObj(),
+    location: { ...kcSettings.location },
+    tzMode: kcSettings.tzMode,
+    manualWeather: !!kcSettings.manualWeather,
+    offlineCache: !navigator.onLine,
+    fetchedAt: kcCache ? kcCache.fetchedAt : null,
+    current: kcCache && kcCache.data ? kcCache.data.current : null,
+    rainProb3h: analysis ? analysis.rainProb3h : null,
+    rainSumToday: analysis ? analysis.rainSumToday : null,
+    spray: analysis ? analysis.spray : null,
+    risks: analysis ? analysis.risks : null
+  };
+}
+function kcSetStatus(state, label) {
+  kcStatusState = { state, label };
+  [['kcStatusDot', 'kcStatusText'], ['mwStatusDot', 'mwStatusText']].forEach(([dId, tId]) => {
+    const dot = document.getElementById(dId), txt = document.getElementById(tId);
+    if (dot) dot.className = 'wx-dot ' + state;
+    if (txt) txt.textContent = label;
+  });
+}
+function kcUpdateClockUI() {
+  const now = new Date();
+  const tz = kcGetActiveTimeZone();
+  const tzLabel = kcGetTzShortLabel(tz);
+  let timeStr = '--:--:--', dateStr = '';
+  try {
+    timeStr = new Intl.DateTimeFormat('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now).replace(/\./g, ':');
+    dateStr = new Intl.DateTimeFormat('id-ID', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  } catch (e) {
+    timeStr = now.toTimeString().slice(0, 8);
+    dateStr = now.toDateString();
+  }
+  const winStr = kcGetFarmingWindow(kcGetHourInTz(now, tz), kcGetMinuteInTz(now, tz));
+  [['kcClockTime', 'kcClockDate', 'kcTzBadge', 'kcWindowBadge'], ['mwClockTime', 'mwClockDate', 'mwTzBadge', 'mwWindowBadge']].forEach(([tId, dId, bId, wId]) => {
+    const et = document.getElementById(tId), ed = document.getElementById(dId), eb = document.getElementById(bId), ew = document.getElementById(wId);
+    if (et) et.textContent = timeStr;
+    if (ed) ed.textContent = dateStr;
+    if (eb) eb.textContent = tzLabel;
+    if (ew) ew.textContent = winStr;
+  });
+  document.querySelectorAll('[data-kc-tz]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-kc-tz') === kcSettings.tzMode);
+  });
+}
+function kcRenderSummaryInto(summaryEl, sprayEl) {
+  if (!summaryEl || !sprayEl) return;
+  if (!kcCache || !kcCache.data || !kcCache.data.current) {
+    summaryEl.innerHTML = `<div class="muted" style="padding:4px 0 8px">Belum ada data cuaca live untuk <b>${esc(kcSettings.location.name)}</b>. Sambungkan internet lalu ketuk <b>🔄 Perbarui</b> atau pilih lokasi di <b>Detail &amp; Lokasi</b>.</div>`;
+    sprayEl.innerHTML = '';
+    return;
+  }
+  const c = kcCache.data.current;
+  const wmo = kcGetWmoInfo(c.weather_code, c.is_day);
+  const analysis = kcLastAnalysis || kcAnalyzeAgronomy(kcCache.data);
+  summaryEl.innerHTML = `
+    <div class="wx-hero-row">
+      <div class="wx-hero-left">
+        <div class="wx-ico">${wmo.icon}</div>
+        <div style="min-width:0">
+          <div class="wx-temp">${Math.round(c.temperature_2m)}°C</div>
+          <div class="wx-cond">${esc(wmo.text)}</div>
+          <div class="wx-loc">📍 ${esc(kcSettings.location.name)}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="muted" style="font-size:10.5px">Terasa</div>
+        <div style="font-weight:800;font-size:14.5px;color:var(--green)">${Math.round(c.apparent_temperature ?? c.temperature_2m)}°C</div>
+        <div class="muted" style="font-size:10.5px;margin-top:2px">Awan <b>${Math.round(c.cloud_cover ?? 0)}%</b></div>
+      </div>
+    </div>
+    <div class="wx-metrics">
+      <div class="wx-mbox"><label>💧 Kelembapan</label><b>${Math.round(c.relative_humidity_2m ?? 0)}%</b></div>
+      <div class="wx-mbox"><label>🌧️ Hujan Kini</label><b>${Number(c.rain ?? c.precipitation ?? 0).toFixed(1)} mm</b></div>
+      <div class="wx-mbox"><label>💨 Angin</label><b>${Number(c.wind_speed_10m ?? 0).toFixed(1)} km/j</b></div>
+      <div class="wx-mbox"><label>☔ Peluang 3j</label><b>${analysis.rainProb3h}%</b></div>
+    </div>
+    <div class="wx-meta-foot">
+      <span>${esc(kcFormatAge(kcCache.fetchedAt))}</span>
+      <span>${kcSettings.location.lat.toFixed(4)}, ${kcSettings.location.lon.toFixed(4)}</span>
+    </div>`;
+  sprayEl.innerHTML = `
+    <div class="wx-spray-box ${analysis.spray.css}" style="margin-top:8px">
+      <div class="wx-spray-head"><b style="font-size:13px">${esc(analysis.spray.title)}</b><span class="wx-spray-pill">${esc(analysis.spray.status)}</span></div>
+      <div style="font-size:11.8px;line-height:1.4">${esc(analysis.spray.desc)}</div>
+    </div>`;
+}
+function kcRenderWeatherModalBody() {
+  kcUpdateClockUI();
+  kcSetStatus(kcStatusState.state, kcStatusState.label);
+  const autoSel = document.getElementById('mwAutoRefreshSelect');
+  if (autoSel) autoSel.value = String(kcSettings.autoRefreshMin || 0);
+
+  // Presets & saved blocks
+  const pEl = document.getElementById('mwPresets');
+  if (pEl) {
+    pEl.innerHTML = KC_WX_PRESETS.map((p, idx) => {
+      const act = Math.abs(p.lat - kcSettings.location.lat) < 0.01 && Math.abs(p.lon - kcSettings.location.lon) < 0.01;
+      return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="kcApplyPreset(${idx})">${esc(p.name)}</button>`;
+    }).join('');
+  }
+  const bWrap = document.getElementById('mwSavedBlocksWrap'), bList = document.getElementById('mwSavedBlocksList');
+  if (bWrap && bList) {
+    bWrap.style.display = kcSavedBlocks.length ? 'block' : 'none';
+    bList.innerHTML = kcSavedBlocks.map((b, i) => `
+      <span class="wx-block-pill">
+        <button type="button" onclick="kcLoadSavedBlock(${i})">📍 ${esc(b.name)}</button>
+        <button type="button" onclick="kcDeleteSavedBlock(${i})" title="Hapus">×</button>
+      </span>`).join('');
+  }
+
+  kcRenderSummaryInto(document.getElementById('mw-weather-summary'), document.getElementById('mw-spray-banner'));
+
+  const sr = document.getElementById('mwSunrise'), ss = document.getElementById('mwSunset');
+  const hEl = document.getElementById('mwHourlyStrip'), rEl = document.getElementById('mwRiskList'), dEl = document.getElementById('mwDailyList');
+  if (!kcCache || !kcCache.data || !kcCache.data.current) {
+    if (sr) sr.textContent = '--:--';
+    if (ss) ss.textContent = '--:--';
+    if (hEl) hEl.innerHTML = '<div class="muted">Menunggu koneksi untuk prakiraan 12 jam.</div>';
+    if (rEl) rEl.innerHTML = '<div class="muted">Menunggu data cuaca untuk analisis risiko.</div>';
+    if (dEl) dEl.innerHTML = '<div class="muted">Menunggu koneksi untuk prakiraan 5 hari.</div>';
+    return;
+  }
+  const data = kcCache.data, d = data.daily || {}, h = data.hourly || {};
+  const analysis = kcLastAnalysis || kcAnalyzeAgronomy(data);
+  if (sr) sr.textContent = d.sunrise && d.sunrise[0] ? kcFormatShortTime(d.sunrise[0]) : '--:--';
+  if (ss) ss.textContent = d.sunset && d.sunset[0] ? kcFormatShortTime(d.sunset[0]) : '--:--';
+
+  if (hEl) {
+    const startIdx = kcFindCurrentHourlyIdx(data);
+    const hTimes = (h.time || []).slice(startIdx, startIdx + 12);
+    hEl.innerHTML = hTimes.length ? hTimes.map((tStr, i) => {
+      const idx = startIdx + i, hhmm = kcFormatShortTime(tStr), hHour = parseInt(hhmm.slice(0, 2), 10) || 0;
+      const hTemp = Math.round((h.temperature_2m || [])[idx] ?? 0);
+      const hProb = Math.round((h.precipitation_probability || [])[idx] ?? 0);
+      const hWind = Number((h.wind_speed_10m || [])[idx] ?? 0);
+      const hCode = (h.weather_code || [])[idx] ?? 2;
+      const info = kcGetWmoInfo(hCode, (hHour < 6 || hHour >= 18) ? 0 : 1);
+      const ideal = ((hHour >= 6 && hHour <= 9) || (hHour >= 15 && hHour <= 17)) && hProb < 40 && hWind < 14;
+      return `<div class="wx-hour-card ${ideal ? 'ideal' : ''}">
+        <div style="font-weight:800;color:var(--green)">${i === 0 ? 'Kini' : hhmm}</div>
+        <div style="font-size:20px;margin:2px 0">${info.icon}</div>
+        <div style="font-weight:800;font-size:13px">${hTemp}°</div>
+        <div class="muted" style="font-size:10px">☔ ${hProb}%</div>
+        <div class="muted" style="font-size:10px">💨 ${hWind.toFixed(0)}</div>
+        ${ideal ? '<span class="wx-hour-badge">IDEAL</span>' : ''}
+      </div>`;
+    }).join('') : '<div class="muted">Data per jam tidak tersedia.</div>';
+  }
+  if (rEl) {
+    rEl.innerHTML = analysis.risks.map(r => `
+      <div class="wx-risk-item">
+        <div class="row" style="justify-content:space-between;gap:6px"><b style="font-size:12.5px">${r.name}</b><span class="badge ${r.level.cls}">${r.level.label} (${r.score}%)</span></div>
+        <div class="wx-bar-track"><div class="wx-bar-fill" style="width:${r.score}%;background:${r.level.color}"></div></div>
+        <div class="muted" style="font-size:11.5px">${esc(r.note)}</div>
+      </div>`).join('');
+  }
+  if (dEl) {
+    const tz = kcGetActiveTimeZone();
+    const dTimes = (d.time || []).slice(0, 5);
+    dEl.innerHTML = dTimes.length ? dTimes.map((dayIso, i) => {
+      let label = dayIso;
+      if (i === 0) label = 'Hari ini';
+      else if (i === 1) label = 'Besok';
+      else {
+        try { label = new Intl.DateTimeFormat('id-ID', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(dayIso + 'T12:00:00Z')); }
+        catch (e) { label = dayIso; }
+      }
+      const info = kcGetWmoInfo((d.weather_code || [])[i] ?? 2, 1);
+      const tMin = Math.round((d.temperature_2m_min || [])[i] ?? 0);
+      const tMax = Math.round((d.temperature_2m_max || [])[i] ?? 0);
+      const pMax = Math.round((d.precipitation_probability_max || [])[i] ?? 0);
+      const rSum = Number((d.precipitation_sum || [])[i] ?? 0);
+      return `<div class="wx-daily-row">
+        <div><b>${esc(label)}</b><br><span class="muted" style="font-size:10.5px">${esc(info.text)}</span></div>
+        <div style="font-size:19px;text-align:center">${info.icon}</div>
+        <div style="text-align:center;color:var(--gold-txt);font-weight:700">☔ ${pMax}%<br><span class="muted" style="font-size:10px">${rSum.toFixed(1)} mm</span></div>
+        <div style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums">${tMin}° / ${tMax}°</div>
+      </div>`;
+    }).join('') : '<div class="muted">Data harian tidak tersedia.</div>';
+  }
+  const jsonBox = document.getElementById('mwLiveJsonBox');
+  if (jsonBox && jsonBox.style.display === 'block') jsonBox.textContent = JSON.stringify(kcBuildExportPayload(), null, 2);
+}
+function kcSyncWeatherUI() {
+  kcUpdateClockUI();
+  kcSetStatus(kcStatusState.state, kcStatusState.label);
+  kcRenderSummaryInto(document.getElementById('kcHomeWxSummary'), document.getElementById('kcHomeSprayBanner'));
+  const mw = document.getElementById('modal-weather');
+  if (mw && mw.classList.contains('open')) kcRenderWeatherModalBody();
+}
+function kcApplyLiveWeatherData(data, isOfflineCache) {
+  if (!data || !data.current) return;
+  kcLastAnalysis = kcAnalyzeAgronomy(data);
+  if (!kcSettings.manualWeather && typeof db !== 'undefined' && db && db.settings) {
+    const mapped = kcMapWmoToSimpleWeather(data.current);
+    if (db.settings.weather !== mapped) {
+      db.settings.weather = mapped;
+      saveDB();
+    }
+  }
+  kcSetStatus(isOfflineCache ? 'cache' : 'live', isOfflineCache ? 'Offline Cache' : 'Live');
+  kcSyncWeatherUI();
+  if (typeof ui !== 'undefined' && ui && ui.tab === 'calc' && typeof renderCalcResult === 'function') renderCalcResult();
+  try { document.dispatchEvent(new CustomEvent('kingcabe:weather-updated', { detail: kcBuildExportPayload() })); } catch (e) {}
+}
+async function kcFetchWeather(manualTrigger) {
+  if (kcIsFetching) return;
+  kcIsFetching = true;
+  if (manualTrigger) {
+    kcSettings.manualWeather = false;
+    kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+  }
+  const rBtn = document.getElementById('kcHomeRefreshBtn');
+  if (rBtn) rBtn.disabled = true;
+  kcSetStatus('loading', 'Memuat...');
+
+  const { lat, lon } = kcSettings.location;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}` +
+    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,is_day` +
+    `&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,weather_code` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max` +
+    `&wind_speed_unit=kmh&timezone=auto&forecast_days=5`;
+
+  const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(tm);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.timezone) {
+      kcSettings.location.tz = data.timezone;
+      kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+    }
+    kcCache = { fetchedAt: Date.now(), locationKey: `${lat.toFixed(3)},${lon.toFixed(3)}`, data };
+    kcSaveJson(KC_WX_CACHE_KEY, kcCache);
+    kcApplyLiveWeatherData(data, false);
+    if (typeof ui !== 'undefined' && ui && ui.tab === 'home' && typeof renderHome === 'function') renderHome();
+    if (manualTrigger && typeof showToast === 'function') showToast('Cuaca terbaru dimuat');
+  } catch (err) {
+    clearTimeout(tm);
+    if (kcCache && kcCache.data) {
+      kcApplyLiveWeatherData(kcCache.data, true);
+      if (manualTrigger && typeof showToast === 'function') showToast('Sinyal terputus — tampil cache terakhir');
+    } else {
+      kcSetStatus('error', 'Offline');
+      kcSyncWeatherUI();
+      if (manualTrigger && typeof showToast === 'function') showToast('Tidak ada koneksi untuk cuaca live');
+    }
+  } finally {
+    kcIsFetching = false;
+    const rb = document.getElementById('kcHomeRefreshBtn');
+    if (rb) rb.disabled = false;
+  }
+}
+function kcShowNotice(msg, isErr = false) {
+  const b = document.getElementById('mwNoticeBox');
+  if (!b) return;
+  b.style.display = 'block';
+  b.className = 'alert ' + (isErr ? 'danger' : 'ok');
+  b.textContent = msg;
+}
+function kcHideNotice() { const b = document.getElementById('mwNoticeBox'); if (b) b.style.display = 'none'; }
+function kcSetTzMode(mode) {
+  kcSettings.tzMode = mode;
+  kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+  if (kcCache && kcCache.data) kcLastAnalysis = kcAnalyzeAgronomy(kcCache.data);
+  kcSyncWeatherUI();
+  if (typeof ui !== 'undefined' && ui && ui.tab === 'home' && typeof renderHome === 'function') renderHome();
+  else if (typeof ui !== 'undefined' && ui && ui.tab === 'calc' && typeof renderCalcResult === 'function') renderCalcResult();
+  if (typeof showToast === 'function') showToast('Zona waktu diperbarui');
+}
+function kcSetAutoRefresh(mins) {
+  kcSettings.autoRefreshMin = Number(mins) || 0;
+  kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+  kcSetupAutoRefresh();
+  if (typeof showToast === 'function') showToast(kcSettings.autoRefreshMin > 0 ? `Auto-refresh tiap ${kcSettings.autoRefreshMin} mnt` : 'Auto-refresh dimatikan');
+}
+function kcSetupAutoRefresh() {
+  if (kcAutoTimer) clearInterval(kcAutoTimer);
+  const mins = Number(kcSettings.autoRefreshMin || 0);
+  if (mins > 0) kcAutoTimer = setInterval(() => { if (navigator.onLine !== false) kcFetchWeather(false); }, mins * 60000);
+}
+function kcApplyLocation(loc, msg) {
+  kcSettings.location = { name: loc.name, lat: Number(loc.lat), lon: Number(loc.lon), tz: loc.tz || kcSettings.location.tz || 'Asia/Jakarta' };
+  kcSettings.manualWeather = false;
+  kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+  kcSyncWeatherUI();
+  if (msg && typeof showToast === 'function') showToast(msg);
+  kcFetchWeather(false);
+}
+function kcApplyPreset(idx) {
+  const p = KC_WX_PRESETS[idx];
+  if (p) kcApplyLocation(p, `Wilayah: ${p.name}`);
+}
+function kcToggleManualCoords(force) {
+  const el = document.getElementById('mwManualPanel');
+  if (!el) return;
+  const open = force !== undefined ? force : (el.style.display === 'none');
+  el.style.display = open ? 'block' : 'none';
+  if (open) {
+    document.getElementById('mwManualLat').value = kcSettings.location.lat;
+    document.getElementById('mwManualLon').value = kcSettings.location.lon;
+  }
+}
+function kcSaveManualBlock() {
+  const name = (document.getElementById('mwManualName').value || '').trim() || 'Blok Lahan';
+  const lat = parseFloat(document.getElementById('mwManualLat').value);
+  const lon = parseFloat(document.getElementById('mwManualLon').value);
+  if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    kcShowNotice('Masukkan Latitude (-90 s.d. 90) dan Longitude (-180 s.d. 180) yang valid.', true);
+    return;
+  }
+  kcHideNotice();
+  const block = { name, lat, lon, tz: kcGetActiveTimeZone() };
+  kcSavedBlocks = [block, ...kcSavedBlocks.filter(b => String(b.name).toLowerCase() !== name.toLowerCase())].slice(0, 8);
+  kcSaveJson(KC_WX_BLOCKS_KEY, kcSavedBlocks);
+  document.getElementById('mwManualName').value = '';
+  kcToggleManualCoords(false);
+  kcApplyLocation(block, `Blok "${name}" disimpan`);
+}
+function kcLoadSavedBlock(idx) { const b = kcSavedBlocks[idx]; if (b) kcApplyLocation(b, `Aktif: ${b.name}`); }
+function kcDeleteSavedBlock(idx) {
+  kcSavedBlocks.splice(idx, 1);
+  kcSaveJson(KC_WX_BLOCKS_KEY, kcSavedBlocks);
+  kcRenderWeatherModalBody();
+  if (typeof showToast === 'function') showToast('Blok tersimpan dihapus');
+}
+async function kcSearchLocation() {
+  const q = (document.getElementById('mwSearchInput').value || '').trim();
+  const box = document.getElementById('mwSearchResults');
+  if (q.length < 2) { kcShowNotice('Ketik minimal 2 huruf nama desa, kecamatan, atau kota.', true); return; }
+  kcHideNotice();
+  box.style.display = 'block';
+  box.innerHTML = '<div class="muted" style="padding:9px 10px">Mencari lokasi...</div>';
+  const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=id&format=json`, { signal: ctrl.signal });
+    clearTimeout(tm);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    kcLastSearchResults = json.results || [];
+    if (!kcLastSearchResults.length) {
+      box.innerHTML = '<div class="muted" style="padding:9px 10px">Lokasi tidak ditemukan. Coba nama kecamatan/kabupaten atau Koordinat Manual.</div>';
+      return;
+    }
+    box.innerHTML = kcLastSearchResults.map((r, i) => {
+      const label = [r.name, r.admin2, r.admin1, r.country_code].filter(Boolean).join(', ');
+      return `<button type="button" class="wx-search-item" onclick="kcPickSearchResult(${i})">
+        <span><b>${esc(r.name)}</b><br><span class="muted" style="font-size:10.5px">${esc(label)}</span></span>
+        <span style="font-size:10.5px;color:var(--green);font-weight:700">${Number(r.latitude).toFixed(2)}, ${Number(r.longitude).toFixed(2)}</span>
+      </button>`;
+    }).join('');
+  } catch (e) {
+    clearTimeout(tm);
+    box.innerHTML = '<div style="padding:9px 10px;font-size:12px;color:var(--red-txt)">Gagal mencari lokasi. Pastikan HP terhubung internet.</div>';
+  }
+}
+function kcPickSearchResult(i) {
+  const r = kcLastSearchResults[i]; if (!r) return;
+  const shortName = [r.name, r.admin1].filter(Boolean).join(', ');
+  document.getElementById('mwSearchResults').style.display = 'none';
+  document.getElementById('mwSearchInput').value = '';
+  kcApplyLocation({ name: shortName, lat: r.latitude, lon: r.longitude, tz: r.timezone }, `Lokasi: ${r.name}`);
+}
+function kcDetectGps() {
+  kcHideNotice();
+  if (!navigator.geolocation) {
+    if (typeof showToast === 'function') showToast('Browser tidak mendukung GPS');
+    kcShowNotice('Browser tidak mendukung GPS. Gunakan pencarian kota atau koordinat manual.', true);
+    return;
+  }
+  const btns = [document.getElementById('kcHomeGpsBtn'), document.getElementById('mwGpsBtn')].filter(Boolean);
+  btns.forEach(b => { b.disabled = true; b.dataset.orig = b.textContent; b.textContent = '⏳ GPS...'; });
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      btns.forEach(b => { b.disabled = false; b.textContent = b.dataset.orig || '📡 GPS'; });
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      kcApplyLocation({ name: `GPS Lahan (${lat.toFixed(3)}, ${lon.toFixed(3)})`, lat, lon, tz: kcGetActiveTimeZone() }, `GPS didapat (±${Math.round(pos.coords.accuracy)} m)`);
+      kcShowNotice(`GPS berhasil didapat (akurasi ±${Math.round(pos.coords.accuracy)} m).`, false);
+    },
+    () => {
+      btns.forEach(b => { b.disabled = false; b.textContent = b.dataset.orig || '📡 GPS'; });
+      const tip = location.protocol === 'file:'
+        ? 'File lokal (file://) membatasi GPS di Chrome. Upload ke GitHub Pages atau pakai Cari Kota / Koordinat Manual.'
+        : 'Aktifkan GPS HP & izin lokasi browser, atau pakai Cari Kota / Koordinat Manual.';
+      kcShowNotice(tip, true);
+      if (typeof showToast === 'function') showToast('Izin GPS gagal — gunakan Cari Kota');
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+function kcCopyEnvStamp() {
+  const ts = kcGetTimestampObj(), wx = kcGetEnvSnapshotText();
+  const txt = `[${ts.label} — ${kcSettings.location.name} | ${wx}]`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('Stempel log disalin!')).catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function kcToggleLiveJson() {
+  const box = document.getElementById('mwLiveJsonBox');
+  if (!box) return;
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  if (open) box.textContent = JSON.stringify(kcBuildExportPayload(), null, 2);
+}
+function kcClearWeatherCache() {
+  if (!confirm('Hapus cache cuaca tersimpan di HP ini?')) return;
+  kcCache = null; kcLastAnalysis = null;
+  try { localStorage.removeItem(KC_WX_CACHE_KEY); } catch (e) {}
+  kcSetStatus('error', 'Cache kosong');
+  kcSyncWeatherUI();
+  const info = document.getElementById('set-wx-info');
+  if (info) info.textContent = `${kcSettings.location.name} • ${kcGetTzShortLabel(kcGetActiveTimeZone())} • belum ada cache`;
+  showToast('Cache cuaca dihapus');
+}
+function openWeatherModal() {
+  kcHideNotice();
+  kcRenderWeatherModalBody();
+  openModal('modal-weather');
+}
+function kcUseLiveWeatherMode() {
+  kcSettings.manualWeather = false;
+  kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings);
+  if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, !navigator.onLine);
+  else kcFetchWeather(true);
+  renderHome();
+  showToast('Kembali ke cuaca live otomatis');
+}
+/* Ekspos API global agar tetap kompatibel lintas modul/script */
+window.KingCabeEnv = {
+  getNow: () => kcGetTimestampObj(),
+  getTimestamp: () => kcGetTimestampObj(),
+  getWeather: () => kcBuildExportPayload(),
+  setLocation: (name, lat, lon, tz) => kcApplyLocation({ name, lat, lon, tz }),
+  setTimezoneMode: mode => kcSetTzMode(mode),
+  detectGPS: () => kcDetectGps(),
+  refresh: () => kcFetchWeather(true)
+};
+
+const todayISO = () => kcIsoDateInTz(new Date(), kcGetActiveTimeZone());
 const isoOffset = days => {
   const d = new Date(); d.setDate(d.getDate() + days);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return kcIsoDateInTz(d, kcGetActiveTimeZone());
 };
 const diffDays = (fromISO, toISO = todayISO()) =>
   Math.round((new Date(toISO + 'T00:00:00') - new Date(fromISO + 'T00:00:00')) / 86400000);
@@ -943,7 +1867,7 @@ function loadDB() {
   return createDefaultDB();
 }
 function saveDB() {
-  db.meta.updatedAt = todayISO(); db.meta.version = '1.4.0';
+  db.meta.updatedAt = todayISO(); db.meta.version = '1.5.0';
   try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
   catch (e) { showToast('Memori browser penuh! Coba Backup JSON lalu hapus foto lama.'); return false; }
 }
@@ -1005,7 +1929,7 @@ function registerPWA() {
   if (!ok) { swActiveStatus = 'File lokal (upload ke GitHub Pages untuk PWA)'; return; }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(() => { swActiveStatus = window.matchMedia('(display-mode: standalone)').matches ? 'PWA terpasang (v1.4 Full AI)' : 'Service Worker v1.4 aktif'; updatePwaUI(); })
+      .then(() => { swActiveStatus = window.matchMedia('(display-mode: standalone)').matches ? 'PWA terpasang (v1.5 Full AI + Cuaca)' : 'Service Worker v1.5 aktif'; updatePwaUI(); })
       .catch(() => { swActiveStatus = 'Service Worker gagal dimuat'; updatePwaUI(); });
   } else swActiveStatus = 'Browser tidak mendukung Service Worker';
 }
@@ -1028,6 +1952,8 @@ function openModal(id) {
     document.getElementById('set-ai-model').value = db.settings.aiModel || DEFAULT_AI_MODEL;
     document.getElementById('ai-test-result').textContent = '';
     document.getElementById('ai-model-chips').innerHTML = '';
+    const wxInfoEl = document.getElementById('set-wx-info');
+    if (wxInfoEl) wxInfoEl.textContent = `${kcSettings.location.name} • ${kcGetTzShortLabel(kcGetActiveTimeZone())} • ${kcCache ? kcFormatAge(kcCache.fetchedAt) : 'belum ada cache'}`;
     const kb = db.photoLogs.reduce((a, b) => a + Number(b.sizeKB || 0), 0);
     document.getElementById('settings-storage-info').textContent = `Tersimpan ${db.photoLogs.length} foto gejala (±${fmtSize(kb)}) via ${PhotoDB.ready ? 'IndexedDB' : 'fallback memori'}.`;
     updatePwaUI();
@@ -1079,11 +2005,40 @@ function renderHome() {
         <button class="btn btn-gold btn-sm" onclick="openChatModal()">🤖 Full AI</button>
         <button class="btn btn-soft btn-sm" onclick="openReportModal('all')">🖨️ PDF</button>
       </div>
-      <div class="row-wrap" style="margin-top:10px">
-        <span class="muted" style="font-weight:700">Cuaca Lokal:</span>
+    </div>
+
+    <div class="card">
+      <div class="wx-clock-hero">
+        <div class="wx-clock-top">
+          <div class="wx-time-row">
+            <span class="wx-time" id="kcClockTime">--:--:--</span>
+            <span class="wx-tz-badge" id="kcTzBadge">WIB</span>
+          </div>
+          <span class="wx-status-pill"><span class="wx-dot ${kcStatusState.state}" id="kcStatusDot"></span><span id="kcStatusText">${esc(kcStatusState.label)}</span></span>
+        </div>
+        <div class="wx-date-line" id="kcClockDate">Memuat tanggal...</div>
+        <div class="wx-win-badge" id="kcWindowBadge">⏳ Menghitung jadwal tanam...</div>
+      </div>
+      <div class="wx-tz-grid">
+        <button type="button" class="wx-tz-btn" data-kc-tz="lokasi" onclick="kcSetTzMode('lokasi')">Ikut Lahan</button>
+        <button type="button" class="wx-tz-btn" data-kc-tz="perangkat" onclick="kcSetTzMode('perangkat')">Ikut HP</button>
+        <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Jakarta" onclick="kcSetTzMode('Asia/Jakarta')">WIB</button>
+        <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Makassar" onclick="kcSetTzMode('Asia/Makassar')">WITA</button>
+        <button type="button" class="wx-tz-btn" data-kc-tz="Asia/Jayapura" onclick="kcSetTzMode('Asia/Jayapura')">WIT</button>
+      </div>
+      <div id="kcHomeWxSummary"></div>
+      <div id="kcHomeSprayBanner"></div>
+      <div class="grid-3" style="margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-sm" id="kcHomeRefreshBtn" onclick="kcFetchWeather(true)">🔄 Perbarui</button>
+        <button type="button" class="btn btn-soft btn-sm" id="kcHomeGpsBtn" onclick="kcDetectGps()">📡 GPS</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="openWeatherModal()">🌤️ Detail</button>
+      </div>
+      <div class="row-wrap" style="padding-top:7px;border-top:1px dashed var(--border)">
+        <span class="muted" style="font-weight:700;font-size:11px">${kcSettings.manualWeather ? 'Manual:' : 'Cuaca:'}</span>
         <button class="chip ${w === 'cerah' ? 'active' : ''}" onclick="setWeather('cerah')">☀️ Cerah</button>
         <button class="chip warn ${w === 'mendung' ? 'active' : ''}" onclick="setWeather('mendung')">☁️ Mendung</button>
         <button class="chip warn ${w === 'hujan' ? 'active' : ''}" onclick="setWeather('hujan')">🌧️ Hujan</button>
+        ${kcSettings.manualWeather ? `<button class="btn btn-outline btn-xs" onclick="kcUseLiveWeatherMode()">↩️ Live</button>` : ''}
       </div>
     </div>
     ${weatherAlert}
@@ -1106,9 +2061,10 @@ function renderHome() {
       ${activeBatch.map(b => { const day = Math.max(0, diffDays(b.batchDate)); return `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(b.name)}</b><span class="badge gold">Hari ${day}/${b.targetDays}</span></div><div class="muted">Sisa estimasi ${Math.max(0, b.targetDays - day)} hari lagi.</div></div>`; }).join('')}
     </div>` : ''}
   `;
+  kcSyncWeatherUI();
 }
 function jumpToPhotoLog(openForm) { ui.docSubTab = 'photo'; setTab('doc'); if (openForm) setTimeout(() => openPhotoForm(), 60); }
-function setWeather(w) { db.settings.weather = w; saveDB(); renderHome(); }
+function setWeather(w) { kcSettings.manualWeather = true; kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings); db.settings.weather = w; saveDB(); renderHome(); showToast('Cuaca manual: ' + w); }
 function switchPlot(id) { db.settings.activePlotId = id; ui.calcPop = activePlot().population; ui.sopPhase = null; saveDB(); renderAll(); }
 function addPlot() {
   const name = document.getElementById('pl-name').value.trim();
@@ -1183,9 +2139,38 @@ function renderCalcResult() {
   const warns = [], names = chosen.map(c => c.name.toLowerCase()).join(' ');
   if (names.includes('cano3') && (names.includes('mkp') || names.includes('npk'))) warns.push('<b>Peringatan Endapan:</b> CaNO3 jangan dicampur dengan MKP/NPK fosfat-sulfat pekat.');
   if (chosen.some(c => c.groupCode === 'FRAC M01') && chosen.some(c => c.type === 'organik')) warns.push('<b>Peringatan Hayati:</b> Hindari campur Tembaga (M01) dengan agens hayati/mikroba.');
-  if (ui.calcMode === 'semprot' && db.settings.weather === 'hujan' && !chosen.some(c => c.type === 'perekat')) warns.push('<b>Cuaca Hujan:</b> Tambahkan perekat/perata dan semprot saat daun kering.');
+  const envWx = kcBuildExportPayload();
+  const hasPerekat = chosen.some(c => c.type === 'perekat');
+  let envBanner = '';
+  if (envWx.current && envWx.spray) {
+    const sp = envWx.spray;
+    const isStop = sp.status === 'TUNDA', isWarn = sp.status === 'WASPADA';
+    if (ui.calcMode === 'semprot') {
+      envBanner = `<div class="alert ${isStop ? 'danger' : (isWarn ? '' : 'ok')}" style="margin-bottom:8px">
+        <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <b>${isStop ? '⛔' : (isWarn ? '⚠️' : '✅')} Semprot: ${esc(sp.status)} — ${esc(sp.title)}</b>
+          <button type="button" class="btn btn-outline btn-xs" onclick="openWeatherModal()">🌤️ Slot Jam</button>
+        </div>
+        <div style="font-size:11.5px;margin-top:2px">${esc(envWx.timestamp.timeLabel)} • ${Math.round(envWx.current.temperature_2m)}°C • RH ${Math.round(envWx.current.relative_humidity_2m ?? 0)}% • Angin ${Number(envWx.current.wind_speed_10m ?? 0).toFixed(1)} km/j • Hujan 3j ${envWx.rainProb3h ?? 0}%</div>
+      </div>`;
+      if (!hasPerekat && ((envWx.rainProb3h ?? 0) >= 40 || db.settings.weather === 'hujan')) {
+        warns.push(`<b>Saran Perekat:</b> Peluang hujan tinggi (${envWx.rainProb3h ?? 0}%) / kondisi lembap—pertimbangkan tambah perekat-perata sesuai label.`);
+      }
+    } else {
+      const heavyRain = (Number(envWx.current.rain ?? envWx.current.precipitation ?? 0) >= 0.5) || ((envWx.rainSumToday ?? 0) >= 10);
+      envBanner = `<div class="alert ${heavyRain ? 'danger' : 'ok'}" style="margin-bottom:8px">
+        <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <b>${heavyRain ? '🌧️ Kocor Waspada' : '💧 Kocor Akar'}: Hujan hari ini ${Number(envWx.rainSumToday ?? 0).toFixed(1)} mm</b>
+          <button type="button" class="btn btn-outline btn-xs" onclick="openWeatherModal()">🌤️ Detail</button>
+        </div>
+        <div style="font-size:11.5px;margin-top:2px">${heavyRain ? 'Bedengan berisiko jenuh/pupuk tercuci; kurangi volume air kocor & cek drainase.' : `Cuaca terkendali (${esc(envWx.timestamp.timeLabel)}, ${Math.round(envWx.current.temperature_2m)}°C, RH ${Math.round(envWx.current.relative_humidity_2m ?? 0)}%).`}</div>
+      </div>`;
+    }
+  } else if (ui.calcMode === 'semprot' && db.settings.weather === 'hujan' && !hasPerekat) {
+    warns.push('<b>Cuaca Hujan:</b> Tambahkan perekat/perata dan semprot saat daun kering.');
+  }
   const sorted = [...chosen].sort((a, b) => (MIX_ORDER[a.formulation] || 5) - (MIX_ORDER[b.formulation] || 5));
-  document.getElementById('calc-result').innerHTML = `
+  document.getElementById('calc-result').innerHTML = `${envBanner}
     <div class="grid-2" style="margin-bottom:8px">
       <div class="stat green"><label>Total Air Dibutuhkan</label><b>${fmtNum(totalL)} Liter</b></div>
       <div class="stat gold"><label>Estimasi Tangki (${fmtNum(tankL)}L)</label><b>${fmtNum(tanks)} tangki</b></div>
@@ -1278,7 +2263,7 @@ function renderDocList() {
 function renderRotationHistory() {
   const logs = db.rotationLogs.filter(l => l.plotId === activePlot().id).slice(0, 8);
   document.getElementById('rotation-history').innerHTML = logs.length
-    ? `<table class="mini"><tr><th>Tgl</th><th>Target</th><th>Golongan</th></tr>${logs.map(l => `<tr><td>${l.date}</td><td>${esc(l.target)}<br><span class="muted">${esc(l.active)}</span></td><td><span class="badge gold">${esc(l.groupCode)}</span></td></tr>`).join('')}</table>`
+    ? `<table class="mini"><tr><th>Tgl</th><th>Target</th><th>Golongan</th></tr>${logs.map(l => `<tr><td>${esc(l.date)}${l.timeLabel ? `<br><span class="muted" style="font-size:10px">${esc(l.timeLabel)}</span>` : ''}</td><td>${esc(l.target)}<br><span class="muted">${esc(l.active)}${l.weatherSnap ? ' • ' + esc(l.weatherSnap) : ''}</span></td><td><span class="badge gold">${esc(l.groupCode)}</span></td></tr>`).join('')}</table>`
     : '<div class="muted">Belum ada aplikasi tercatat. Tap tombol kode IRAC/FRAC di atas.</div>';
 }
 function setDocFilter(l) { ui.docLoc = l; renderDoc(); }
@@ -1287,7 +2272,8 @@ function logRotationById(pdId, idx) {
   const pd = db.pestsDiseases.find(x => x.id === pdId); if (!pd || !pd.rotations[idx]) return;
   const r = pd.rotations[idx], pl = activePlot(), prev = db.rotationLogs.find(l => l.plotId === pl.id);
   showToast(prev && prev.groupCode === r.group && r.group !== 'VEKTOR' ? `⚠️ Golongan ${r.group} sama dengan aplikasi terakhir!` : `Aplikasi ${r.group} dicatat`);
-  db.rotationLogs.unshift({ id: uid('rt'), plotId: pl.id, date: todayISO(), target: pd.name, groupCode: r.group, active: r.active });
+  const _tsR = kcGetTimestampObj();
+  db.rotationLogs.unshift({ id: uid('rt'), plotId: pl.id, date: _tsR.isoDate, timeLabel: _tsR.timeLabel, weatherSnap: kcGetEnvSnapshotText(), target: pd.name, groupCode: r.group, active: r.active });
   saveDB(); renderDocList(); renderRotationHistory();
 }
 
@@ -1330,6 +2316,7 @@ function renderPhotoList() {
       <div style="flex:1;min-width:0">
         <div class="row" style="justify-content:space-between;align-items:flex-start;gap:4px"><b>${esc(p.diagnosis)}</b><span class="badge ${statusBadgeClass(p.status)}">${esc(p.status)}</span></div>
         <div class="muted" style="margin:2px 0">${esc(p.date)} • <b>${p.hst >= 0 ? p.hst + ' HST' : p.hst + ' HBT'}</b> • ${esc(p.part)} • <span style="color:${p.severity === 'Berat' ? 'var(--red-txt)' : 'inherit'};font-weight:600">${esc(p.severity)}</span></div>
+        ${p.capturedAt || p.weatherSnap ? `<div class="wx-stamp-pill">🕒 ${esc(p.capturedAt || p.date)}${p.weatherSnap ? ' • ' + esc(p.weatherSnap) : ''}</div>` : ''}
         ${rootItem ? `<span class="badge gold">↳ dari ${esc(rootItem.date)}</span>` : (hasCmp ? `<span class="badge">Kasus Utama • ${thread.length} foto</span>` : '')}
         ${p.action ? `<div style="font-size:12px"><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}
         ${p.notes ? `<div class="muted">${esc(p.notes)}</div>` : ''}
@@ -1365,7 +2352,7 @@ function openPhotoForm(opts = {}) {
   if (opts.editId) {
     const it = db.photoLogs.find(x => x.id === opts.editId); if (!it) return;
     document.getElementById('pf-title').textContent = 'Edit Catatan Foto Gejala';
-    cap.style.display = 'none'; banner.style.display = 'none'; populateDiagSelect(it.diagnosis);
+    cap.style.display = 'none'; banner.style.display = 'none'; const _envPE = document.getElementById('pf-env-stamp'); if (_envPE) _envPE.style.display = 'none'; populateDiagSelect(it.diagnosis);
     document.getElementById('pf-date').value = it.date; document.getElementById('pf-part').value = it.part;
     document.getElementById('pf-sev').value = it.severity; document.getElementById('pf-status').value = it.status;
     document.getElementById('pf-spot').value = it.spot || ''; document.getElementById('pf-action').value = it.action || ''; document.getElementById('pf-note').value = it.notes || '';
@@ -1383,6 +2370,8 @@ function openPhotoForm(opts = {}) {
       document.getElementById('pf-part').value = opts.presetLoc || 'pucuk'; document.getElementById('pf-sev').value = 'Sedang'; document.getElementById('pf-status').value = 'Dipantau'; document.getElementById('pf-spot').value = '';
     }
     document.getElementById('pf-date').value = todayISO(); document.getElementById('pf-action').value = ''; document.getElementById('pf-note').value = '';
+    const _envP = document.getElementById('pf-env-stamp');
+    if (_envP) { _envP.style.display = 'block'; _envP.innerHTML = `🕒 Stempel otomatis: <b>${esc(kcGetTimestampObj().label)}</b> • ${esc(kcSettings.location.name)}<br>🌦️ ${esc(kcGetEnvSnapshotText())}`; }
   }
   openModal('modal-photo-form');
 }
@@ -1435,7 +2424,8 @@ async function savePhotoEntry() {
   }
   if (!pendingPhoto.dataUrl) return showToast('Ambil atau pilih foto dulu');
   const pl = activePlot(), id = uid('ph'), mode = await PhotoDB.put(id, pendingPhoto.dataUrl);
-  const entry = { id, plotId: pl.id, date, createdAt: new Date().toISOString(), hst: diffDays(pl.startDate, date), part, diagnosis, severity, status, spot, action, notes, followUpOf: pendingPhoto.followUpOf || null, sizeKB: pendingPhoto.compKB, dim: `${pendingPhoto.w}x${pendingPhoto.h}` };
+  const _tsP = kcGetTimestampObj();
+  const entry = { id, plotId: pl.id, date, createdAt: new Date().toISOString(), capturedAt: _tsP.label, timeZone: _tsP.timezone, locationName: kcSettings.location.name, weatherSnap: kcGetEnvSnapshotText(), hst: diffDays(pl.startDate, date), part, diagnosis, severity, status, spot, action, notes, followUpOf: pendingPhoto.followUpOf || null, sizeKB: pendingPhoto.compKB, dim: `${pendingPhoto.w}x${pendingPhoto.h}` };
   if (mode === 'inline') entry.inlineDataUrl = pendingPhoto.dataUrl;
   db.photoLogs.unshift(entry);
   if (!saveDB()) { db.photoLogs = db.photoLogs.filter(x => x.id !== id); await PhotoDB.remove(id); return; }
@@ -1453,7 +2443,7 @@ async function openPhotoView(id) {
       <div><label class="fld">Ubah Status</label><select onchange="updatePhotoStatus('${p.id}', this.value)">${['Dipantau','Membaik','Selesai','Cabut'].map(s => `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       <button class="btn btn-soft" onclick="closeModal('modal-photo-view');openPhotoFormFollowUp('${rootId}')">+ Perkembangan</button>
     </div>
-    ${p.spot ? `<div class="muted"><b>Bedeng:</b> ${esc(p.spot)}</div>` : ''}${p.action ? `<div><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}${p.notes ? `<div class="muted" style="margin-bottom:8px"><b>Catatan:</b> ${esc(p.notes)}</div>` : ''}
+    ${p.capturedAt || p.weatherSnap ? `<div class="muted" style="margin-bottom:4px"><b>Waktu &amp; Cuaca:</b> ${esc(p.capturedAt || p.date)}${p.locationName ? ' • ' + esc(p.locationName) : ''}${p.weatherSnap ? '<br>' + esc(p.weatherSnap) : ''}</div>` : ''}${p.spot ? `<div class="muted"><b>Bedeng:</b> ${esc(p.spot)}</div>` : ''}${p.action ? `<div><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}${p.notes ? `<div class="muted" style="margin-bottom:8px"><b>Catatan:</b> ${esc(p.notes)}</div>` : ''}
     <button class="btn btn-gold btn-block" style="margin-bottom:8px" onclick="closeModal('modal-photo-view');askAiAboutPhoto('${p.id}')">🤖 Analisa Foto di Full AI</button>
     <div class="grid-2">${thread.length >= 2 ? `<button class="btn btn-soft" onclick="openCompare('${rootId}')">⚖️ Banding (${thread.length})</button>` : `<button class="btn btn-outline" onclick="openPhotoForm({editId:'${p.id}'})">✏️ Edit</button>`}${thread.length >= 2 ? `<button class="btn btn-outline" onclick="openPhotoForm({editId:'${p.id}'})">✏️ Edit</button>` : `<button class="btn btn-outline" style="color:var(--red)" onclick="deletePhotoEntry('${p.id}')">🗑️ Hapus</button>`}</div>
     ${thread.length >= 2 ? `<button class="btn btn-outline btn-block btn-sm" style="color:var(--red);margin-top:8px" onclick="deletePhotoEntry('${p.id}')">🗑️ Hapus Foto Ini</button>` : ''}`;
@@ -1485,8 +2475,8 @@ async function renderCompareModal() {
     <div class="card-title"><span>⚖️ Sebelum → Sesudah</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-compare')">Tutup</button></div>
     <div class="alert ok" style="margin-bottom:10px">Kasus: <b>${esc(left.diagnosis)}</b> • Selisih: <b>${gap >= 0 ? '+' + gap : gap} hari</b></div>
     <div class="grid-2" style="margin-bottom:8px">
-      <div class="cmp-box"><label class="fld">Awal</label><select onchange="changeCmpSide('leftId', this.value)" style="margin-bottom:6px">${opts(left.id)}</select><img src="${lUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(left.status)}">${esc(left.status)}</span></div><div class="muted">${esc(left.action || '-')}</div></div>
-      <div class="cmp-box"><label class="fld">Pembanding</label><select onchange="changeCmpSide('rightId', this.value)" style="margin-bottom:6px">${opts(right.id)}</select><img src="${rUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(right.status)}">${esc(right.status)}</span></div><div class="muted">${esc(right.action || '-')}</div></div>
+      <div class="cmp-box"><label class="fld">Awal</label><select onchange="changeCmpSide('leftId', this.value)" style="margin-bottom:6px">${opts(left.id)}</select><img src="${lUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(left.status)}">${esc(left.status)}</span></div><div class="muted">${esc(left.action || '-')}${left.weatherSnap ? '<br><small>' + esc(left.capturedAt || left.date) + ' • ' + esc(left.weatherSnap) + '</small>' : ''}</div></div>
+      <div class="cmp-box"><label class="fld">Pembanding</label><select onchange="changeCmpSide('rightId', this.value)" style="margin-bottom:6px">${opts(right.id)}</select><img src="${rUrl || PHOTO_PLACEHOLDER}"><div style="margin-top:4px"><span class="badge ${statusBadgeClass(right.status)}">${esc(right.status)}</span></div><div class="muted">${esc(right.action || '-')}${right.weatherSnap ? '<br><small>' + esc(right.capturedAt || right.date) + ' • ' + esc(right.weatherSnap) + '</small>' : ''}</div></div>
     </div>
     <button class="btn btn-primary btn-block btn-sm" onclick="closeModal('modal-compare');closeModal('modal-photo-view');openPhotoFormFollowUp('${cmpState.rootId}')">+ Tambah Perkembangan</button>`;
 }
@@ -1665,6 +2655,7 @@ async function buildReportHTML() {
                 <div style="font-weight:700;font-size:10.5px;color:#111827">${esc(p.diagnosis)}</div>
                 <div style="margin:2px 0"><span class="rp-badge ${cls}">${esc(p.status)}</span> <b>${esc(p.severity)}</b> • ${esc(p.part)}</div>
                 <div style="color:#4B5563">${esc(p.date)} (${p.hst >= 0 ? p.hst + ' HST' : p.hst + ' HBT'})${p.spot ? ' • ' + esc(p.spot) : ''}</div>
+                ${p.capturedAt || p.weatherSnap ? `<div style="color:#4B5563;font-size:8.8px">🕒 ${esc(p.capturedAt || p.date)}${p.locationName ? ' • ' + esc(p.locationName) : ''}${p.weatherSnap ? ' • ' + esc(p.weatherSnap) : ''}</div>` : ''}
                 ${root ? `<div style="color:#92400E">↳ Perkembangan dari ${esc(root.date)}</div>` : ''}
                 ${p.action ? `<div><b>Perlakuan:</b> ${esc(p.action)}</div>` : ''}
                 ${p.notes ? `<div style="color:#374151"><b>Catatan:</b> ${esc(p.notes)}</div>` : ''}
@@ -1676,8 +2667,8 @@ async function buildReportHTML() {
 
       ${secRot ? `<div class="rp-sec rp-avoid">
         <h3>Riwayat Rotasi Pestisida IRAC/FRAC (${rots.length})</h3>
-        ${rots.length ? `<table class="rp-tbl"><thead><tr><th>Tanggal</th><th>Target</th><th>Bahan Aktif</th><th>Kode Golongan</th></tr></thead><tbody>
-          ${rots.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.target)}</td><td>${esc(r.active)}</td><td><b>${esc(r.groupCode)}</b></td></tr>`).join('')}
+        ${rots.length ? `<table class="rp-tbl"><thead><tr><th>Tanggal &amp; Waktu</th><th>Target</th><th>Bahan Aktif / Cuaca</th><th>Kode Golongan</th></tr></thead><tbody>
+          ${rots.map(r => `<tr><td>${esc(r.date)}${r.timeLabel ? '<br><span style="color:#4B5563;font-size:8.5px">' + esc(r.timeLabel) + '</span>' : ''}</td><td>${esc(r.target)}</td><td>${esc(r.active)}${r.weatherSnap ? '<br><span style="color:#4B5563;font-size:8.5px">' + esc(r.weatherSnap) + '</span>' : ''}</td><td><b>${esc(r.groupCode)}</b></td></tr>`).join('')}
         </tbody></table>` : '<div style="font-size:10px;color:#6B7280">Belum ada riwayat rotasi tercatat.</div>'}
       </div>` : ''}
     </div>`;
@@ -1685,7 +2676,7 @@ async function buildReportHTML() {
 
   return `<div class="rp-head">
     <div><h1>🌶️ Laporan King cabe</h1><div style="font-size:10.5px;color:#374151">${owner ? esc(owner) + ' • ' : ''}Dokumen Budidaya, Kasus Gejala &amp; Analisa Usaha</div></div>
-    <div class="rp-meta">Dicetak: ${esc(nowStr)}<br>Versi King cabe v1.4 (Full AI)</div>
+    <div class="rp-meta">Dicetak: ${esc(nowStr)}<br>Versi King cabe v1.5 (Full AI + Cuaca)</div>
   </div>
   ${plotBlocks}
   <div class="rp-foot"><span>King cabe — Catatan Budidaya Cabai Presisi</span><span>Verifikasi dosis &amp; PHI selalu mengikuti label resmi kemasan.</span></div>`;
@@ -1755,7 +2746,7 @@ function openChatModal() {
     const pl = activePlot(), hst = diffDays(pl.startDate);
     db.chatHistory.push({
       id: uid('cm'), role: 'assistant', source: 'welcome', time: todayISO(),
-      text: `Halo! Saya **Asisten Full AI King cabe** (Gemini Online) untuk **${pl.name}** (${pl.variety}, **${hst >= 0 ? hst + ' HST' : hst + ' HBT'}**, cuaca **${db.settings.weather}**).\n\nTanyakan apa saja secara bebas — mulai dari perbedaan pupuk (` + '`Ca`, `CaO`, `CalHa`, `CalNit`' + `), jadwal SOP, rotasi IRAC/FRAC, resep POC, evaluasi HPP/BEP, hingga kirim foto gejala daun/buah.`
+      text: `Halo! Saya **Asisten Full AI King cabe** (Gemini Online) untuk **${pl.name}** (${pl.variety}, **${hst >= 0 ? hst + ' HST' : hst + ' HBT'}**, **${kcGetTimestampObj().label}**, cuaca **${kcGetEnvSnapshotText()}**).\n\nTanyakan apa saja secara bebas — mulai dari perbedaan pupuk (` + '`Ca`, `CaO`, `CalHa`, `CalNit`' + `), jadwal SOP, rotasi IRAC/FRAC, resep POC, evaluasi HPP/BEP, hingga kirim foto gejala daun/buah.`
     });
     saveDB();
   }
@@ -1845,7 +2836,16 @@ ATURAN TAMBAHAN:
 - Di paling akhir jawaban (bila relevan dengan pestisida/pupuk), tambahkan 1 baris singkat pengingat verifikasi dosis & PHI sesuai label kemasan resmi.
 - Urutan campur tangki aman: WP/WDG/SP -> SC -> SL -> EC -> Cair/POC -> Perekat. Larangan: CaNO3 jangan dicampur pekat dengan MKP/NPK fosfat-sulfat; hindari campur Tembaga (M01) dengan hayati (Trichoderma).
 - Untuk foto gejala, jelaskan sebagai dugaan awal lengkap dengan ciri pembeda dan opsi rotasi IRAC/FRAC.
-DATA BLOK AKTIF (gunakan bila relevan): ${pl.name} | ${pl.variety} | ${pl.system} | ${pl.population} pohon | ${hst} HST (${phase.name}, hara: ${phase.hara}) | Cuaca: ${db.settings.weather} | Tangki: ${db.settings.defaultTankL}L.
+DATA WAKTU & CUACA REAL-TIME: ${(() => {
+    const env = kcBuildExportPayload();
+    if (env.current && env.spray) {
+      const wmo = kcGetWmoInfo(env.current.weather_code, env.current.is_day);
+      const rTxt = (env.risks || []).map(r => `${r.name.replace(/^[^A-Za-z0-9]+/, '')} ${r.level.label} (${r.score}%)`).join(', ');
+      return `${env.timestamp.label} (${env.timestamp.timezone}) | Lokasi: ${env.location.name} (${env.location.lat.toFixed(3)}, ${env.location.lon.toFixed(3)}) | ${wmo.text}, ${Math.round(env.current.temperature_2m)}°C (terasa ${Math.round(env.current.apparent_temperature ?? env.current.temperature_2m)}°C), RH ${Math.round(env.current.relative_humidity_2m ?? 0)}%, Hujan kini ${Number(env.current.rain ?? env.current.precipitation ?? 0).toFixed(1)} mm, Hujan hari ini ${Number(env.rainSumToday ?? 0).toFixed(1)} mm, Peluang hujan 3 jam ${env.rainProb3h ?? 0}%, Angin ${Number(env.current.wind_speed_10m ?? 0).toFixed(1)} km/j, Awan ${Math.round(env.current.cloud_cover ?? 0)}% | Status Semprot: ${env.spray.status} (${env.spray.title} — ${env.spray.desc}) | Risiko Cuaca: ${rTxt}`;
+    }
+    return `${env.timestamp.label} (${env.timestamp.timezone}) | Lokasi: ${env.location.name} | Cuaca manual: ${db.settings.weather} (cache live belum tersedia)`;
+  })()}
+DATA BLOK AKTIF (gunakan bila relevan): ${pl.name} | ${pl.variety} | ${pl.system} | ${pl.population} pohon | ${hst} HST (${phase.name}, hara: ${phase.hara}) | Cuaca ringkas: ${db.settings.weather} | Tangki: ${db.settings.defaultTankL}L.
 Agenda dekat: ${up.slice(0, 5).join('; ') || 'Tidak ada'}. POC aktif: ${poc.join('; ') || 'Tidak ada'}. Rotasi: ${rot.join('; ') || '-'}. Log foto: ${phs.join('; ') || '-'}. Ekonomi: Modal ${fmtRp(modal)}, Panen ${fmtNum(kg)} kg, Omzet ${fmtRp(omz)}, HPP ${kg > 0 ? fmtRp(modal / kg) + '/kg' : '-'}.`;
 }
 function buildGeminiContents(userText, imageDataUrl, excludeIds = []) {
@@ -2110,6 +3110,8 @@ function downloadPngIcons() {
 }
 async function exportJSON(withPhotos) {
   const payload = JSON.parse(JSON.stringify(db));
+  payload._weatherSettings = kcSettings;
+  payload._weatherBlocks = kcSavedBlocks;
   if (withPhotos) {
     showToast('Menyiapkan backup lengkap + foto...');
     const emb = {}, ids = new Set([...(payload.photoLogs || []).map(p => p.id), ...(payload.chatHistory || []).map(m => m.photoRef).filter(Boolean)]);
@@ -2128,6 +3130,9 @@ function importJSON(ev) {
       const p = JSON.parse(e.target.result);
       if (!p.plots || !p.sopPhases) throw new Error('Format salah');
       const emb = p._embeddedPhotos || null; delete p._embeddedPhotos;
+      if (p._weatherSettings && p._weatherSettings.location) { kcSettings = Object.assign(kcSettings, p._weatherSettings); kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings); }
+      if (Array.isArray(p._weatherBlocks)) { kcSavedBlocks = p._weatherBlocks; kcSaveJson(KC_WX_BLOCKS_KEY, kcSavedBlocks); }
+      delete p._weatherSettings; delete p._weatherBlocks;
       if (!Array.isArray(p.photoLogs)) p.photoLogs = [];
       if (!Array.isArray(p.chatHistory)) p.chatHistory = [];
       if (!p.settings) p.settings = {};
@@ -2156,9 +3161,9 @@ function exportCSV() {
   showToast('Rekap CSV diunduh');
 }
 function exportPhotosCSV() {
-  const rows = [['ID','Blok','Tanggal','HST','Bagian','Dugaan','Keparahan','Status','Bedeng','Perlakuan','Catatan','Kasus Awal','KB']], map = Object.fromEntries(db.plots.map(p => [p.id, p.name]));
+  const rows = [['ID','Blok','Tanggal','Waktu','Lokasi','Cuaca','HST','Bagian','Dugaan','Keparahan','Status','Bedeng','Perlakuan','Catatan','Kasus Awal','KB']], map = Object.fromEntries(db.plots.map(p => [p.id, p.name]));
   const cEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  db.photoLogs.forEach(p => rows.push([p.id, cEsc(map[p.plotId]), p.date, p.hst, p.part, cEsc(p.diagnosis), p.severity, p.status, cEsc(p.spot), cEsc(p.action), cEsc(p.notes), p.followUpOf || '', p.sizeKB || 0]));
+  db.photoLogs.forEach(p => rows.push([p.id, cEsc(map[p.plotId]), p.date, cEsc(p.capturedAt || ''), cEsc(p.locationName || ''), cEsc(p.weatherSnap || ''), p.hst, p.part, cEsc(p.diagnosis), p.severity, p.status, cEsc(p.spot), cEsc(p.action), cEsc(p.notes), p.followUpOf || '', p.sizeKB || 0]));
   downloadFile(`king-cabe-log-foto-${todayISO()}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
   showToast('CSV Log Foto diunduh');
 }
@@ -2181,6 +3186,13 @@ applyTheme();
 registerPWA();
 updateNetworkBadge();
 renderAll();
+kcSetupAutoRefresh();
+kcUpdateClockUI();
+setInterval(kcUpdateClockUI, 1000);
+if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, !navigator.onLine);
+kcFetchWeather(false);
+window.addEventListener('online', () => { kcFetchWeather(false); });
+window.addEventListener('offline', () => { if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, true); else { kcSetStatus('error', 'Offline'); kcSyncWeatherUI(); } });
 </script>
 </body>
 </html>
