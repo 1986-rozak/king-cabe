@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-accent="sage">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3F624D" />
+  <title>King cabe — Manajemen Lahan Minimalis</title>
+  <style>
+    :root {
+      /* 60-30-10 Minimalist Palette - Light Mode */
+      --bg: #F6F7F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EFF1EF;
+      --border: #E2E6E3;
+      --text: #18201B;
+      --text-muted: #5C6860;
+      --text-soft: #859189;
+
+      /* Accent: Hijau Sage (Default) */
+      --accent: #3F624D;
+      --accent-hover: #324E3D;
+      --accent-soft: #EBF1ED;
+      --accent-text: #FFFFFF;
+
+      /* Subtle semantic indicators */
+      --warn-bg: #FBF4E9;
+      --warn-text: #946218;
+      --danger-bg: #FAEEEE;
+      --danger-text: #9C3A3A;
+      --ok-bg: #EBF1ED;
+      --ok-text: #2F523E;
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(16, 24, 18, 0.04);
+      --nav-height: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0E110F;
+      --surface: #161A17;
+      --surface-subtle: #1E2420;
+      --border: #262E29;
+      --text: #EDF1EE;
+      --text-muted: #9BA69E;
+      --text-soft: #6C7770;
+
+      --accent: #749A82;
+      --accent-hover: #86AD94;
+      --accent-soft: #1E2B23;
+      --accent-text: #0D140F;
+
+      --warn-bg: #292216;
+      --warn-text: #E2B368;
+      --danger-bg: #2B1B1B;
+      --danger-text: #E38A8A;
+      --ok-bg: #1E2B23;
+      --ok-text: #8CC0A0;
+      --shadow: none;
+    }
+
+    /* Optional Accent Switchers for Flexibility */
+    [data-accent="slate"] {
+      --accent: #475569;
+      --accent-hover: #334155;
+      --accent-soft: #EEF2F6;
+    }
+    [data-theme="dark"][data-accent="slate"] {
+      --accent: #94A3B8;
+      --accent-hover: #CBD5E1;
+      --accent-soft: #1E2530;
+    }
+    [data-accent="amber"] {
+      --accent: #8B693D;
+      --accent-hover: #70532F;
+      --accent-soft: #F7F1E7;
+    }
+    [data-theme="dark"][data-accent="amber"] {
+      --accent: #CFA66E;
+      --accent-hover: #E0BA85;
+      --accent-soft: #2A2319;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+      padding-bottom: calc(var(--nav-height) + 24px);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 247, 246, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    [data-theme="dark"] header {
+      background: rgba(14, 17, 15, 0.88);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:active {
+      background: var(--surface-subtle);
+    }
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.8;
+    }
+
+    /* Layout Container */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin: 20px 0 10px 2px;
+    }
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Forms & Inputs */
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      background: var(--accent-hover);
+      opacity: 0.92;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:active {
+      background: var(--surface-subtle);
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    /* Segmented Tabs inside a Card */
+    .segmented {
+      display: flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .segmented button {
+      flex: 1;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* Logbook Item */
+    .log-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .log-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .log-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .log-date {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .log-note {
+      font-size: 13px;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    /* Chat UI */
+    .chat-box {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* List Row */
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child {
+      border-bottom: none;
+    }
+    .list-row .label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .list-row .val {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.7;
+    }
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    /* Accent Swatches in Modal */
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .swatch-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .swatch-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 20px 18px 28px;
+      border-top: 1px solid var(--border);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* Print / Export PDF */
+    @media print {
+      header, nav.bottom-nav, .no-print { display: none !important; }
+      body { padding-bottom: 0; background: #fff; color: #000; }
+      .card { border: 1px solid #ddd; box-shadow: none; break-inside: avoid; }
+      .tab-panel { display: block !important; }
+      .tab-panel:not(.print-target) { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1><span class="brand-dot"></span>King cabe</h1>
+      <span id="liveClock">Memuat waktu lokal...</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="Ganti Tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" title="Pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. BERANDA -->
+    <section id="tab-home" class="tab-panel active">
+      <p class="section-title">Ringkasan Lahan</p>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Status Siklus Tanam</div>
+          <span class="badge" id="stageBadge">Vegetatif</span>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">Catatan Foto</div>
+            <div class="stat-value" id="statLogs">0</div>
+            <div class="stat-sub">Gejala & progres</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Estimasi Laba</div>
+            <div class="stat-value" id="statProfit">Rp 0</div>
+            <div class="stat-sub">Dari menu Panen</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Cuaca & Lingkungan</p>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Bojonegoro & Sekitarnya</div>
+          <button class="btn btn-outline btn-sm" id="refreshWeather">Perbarui</button>
+        </div>
+        <div class="list-row">
+          <span class="label">Suhu Udara</span>
+          <span class="val" id="wTemp">-- °C</span>
+        </div>
+        <div class="list-row">
+          <span class="label">Kelembapan</span>
+          <span class="val" id="wHum">-- %</span>
+        </div>
+        <div class="list-row">
+          <span class="label">Kondisi</span>
+          <span class="val" id="wDesc">Menunggu data...</span>
+        </div>
+      </div>
+
+      <p class="section-title">Akses Cepat</p>
+      <div class="card">
+        <div class="field">
+          <label>Ubah Fase Pertumbuhan Aktif</label>
+          <select id="stageSelect">
+            <option value="Semai">Semai (0–25 HSS)</option>
+            <option value="Vegetatif" selected>Vegetatif (1–35 HST)</option>
+            <option value="Generatif">Generatif / Pembungaan (36–75 HST)</option>
+            <option value="Panen">Panen Raya (76+ HST)</option>
+            <option value="Regrowing">Pasca Panen / Regrowing</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="exportPDF('tab-home')">Cetak / Simpan Laporan PDF</button>
+      </div>
+    </section>
+
+    <!-- 2. KALKULATOR PUPUK -->
+    <section id="tab-calc" class="tab-panel">
+      <p class="section-title">Kalkulator Nutrisi</p>
+      <div class="card">
+        <div class="segmented">
+          <button class="active" data-calc="kocor">Kocor</button>
+          <button data-calc="semprot">Semprot</button>
+          <button data-calc="poc">Resep Organik</button>
+        </div>
+
+        <div id="calc-kocor">
+          <div class="grid-2">
+            <div class="field">
+              <label>Kapasitas Drum / Tangki (L)</label>
+              <input type="number" id="kocorVol" value="200" min="1" />
+            </div>
+            <div class="field">
+              <label>Dosis per Liter (g/ml)</label>
+              <input type="number" id="kocorDose" value="5" step="0.5" min="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Jumlah Tanaman</label>
+            <input type="number" id="kocorPlants" value="1000" min="1" />
+          </div>
+          <div class="stat-box" style="margin-top:8px;">
+            <div class="stat-label">Total Kebutuhan Bahan</div>
+            <div class="stat-value" id="kocorResult">1.000 g/ml</div>
+            <div class="stat-sub" id="kocorPerPlant">200 ml larutan per tanaman</div>
+          </div>
+        </div>
+
+        <div id="calc-semprot" style="display:none;">
+          <div class="grid-2">
+            <div class="field">
+              <label>Ukuran Tangki (Liter)</label>
+              <input type="number" id="sprayVol" value="16" min="1" />
+            </div>
+            <div class="field">
+              <label>Dosis Label (ml/g per L)</label>
+              <input type="number" id="sprayDose" value="1.5" step="0.1" min="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Bahan Aktif / Jenis</label>
+            <input type="text" id="sprayName" placeholder="Contoh: MKP / KNO3 / Fungisida" />
+          </div>
+          <div class="stat-box" style="margin-top:8px;">
+            <div class="stat-label">Takaran per Tangki</div>
+            <div class="stat-value" id="sprayResult">24 ml/g</div>
+            <div class="stat-sub">Gunakan perekat secukupnya & aduk rata</div>
+          </div>
+        </div>
+
+        <div id="calc-poc" style="display:none;">
+          <div class="list-row">
+            <span class="label">Asam Amino Cair (Ikan)</span>
+            <span class="val">1 kg jeroan : 250 ml molase</span>
+          </div>
+          <div class="list-row">
+            <span class="label">Protein Tambahan</span>
+            <span class="val">250 g kedelai halus</span>
+          </div>
+          <div class="list-row">
+            <span class="label">Air Bersih (Non-Kaporit)</span>
+            <span class="val">2–3 Liter</span>
+          </div>
+          <div class="list-row">
+            <span class="label">Fermentasi</span>
+            <span class="val">14–21 hari (aduk tiap 3 hari)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LOGBOOK FOTO -->
+    <section id="tab-log" class="tab-panel">
+      <p class="section-title">Catat Gejala Tanaman</p>
+      <div class="card no-print">
+        <div class="field">
+          <label>Foto Gejala / Lahan</label>
+          <input type="file" id="logPhoto" accept="image/*" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Kategori</label>
+            <select id="logCategory">
+              <option value="Hama">Hama</option>
+              <option value="Penyakit">Penyakit / Jamur</option>
+              <option value="Nutrisi">Defisiensi Nutrisi</option>
+              <option value="Progres">Progres Sehat</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="logDate" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Catatan & Tindakan</label>
+          <textarea id="logNote" placeholder="Contoh: Daun pucuk keriting di blok B, rencana semprot sore..."></textarea>
+        </div>
+        <button class="btn" id="saveLogBtn">Simpan ke Logbook</button>
+      </div>
+
+      <div class="card-header" style="margin: 18px 2px 8px;">
+        <p class="section-title" style="margin:0;">Riwayat Foto</p>
+        <button class="btn btn-outline btn-sm no-print" onclick="exportPDF('tab-log')">Export PDF</button>
+      </div>
+      <div class="card" id="logList">
+        <p style="color:var(--text-soft); font-size:13px; text-align:center; padding:12px 0;">Belum ada catatan foto tersimpan.</p>
+      </div>
+    </section>
+
+    <!-- 4. AI ASISTEN -->
+    <section id="tab-ai" class="tab-panel">
+      <p class="section-title">Asisten Agronomi</p>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tanya King cabe AI</div>
+          <span class="badge" id="aiModeBadge">Mode Lokal</span>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot">Halo, silakan tanyakan soal dosis pupuk, gejala daun, atau rotasi pestisida. Tambahkan Gemini API Key di Pengaturan untuk jawaban AI online penuh.</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ketik pertanyaan..." />
+          <button class="btn btn-sm" id="sendChatBtn" style="padding:0 16px;">Kirim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ANALISIS PANEN -->
+    <section id="tab-panen" class="tab-panel">
+      <p class="section-title">Analisis Usaha Tani</p>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field">
+            <label>Total Modal (Rp)</label>
+            <input type="number" id="pModal" value="15000000" />
+          </div>
+          <div class="field">
+            <label>Hasil Panen (kg)</label>
+            <input type="number" id="pKg" value="1200" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Harga Jual Rata-rata (Rp/kg)</label>
+          <input type="number" id="pHarga" value="25000" />
+        </div>
+        <div class="stat-box" style="margin-top:8px;">
+          <div class="list-row" style="padding-top:0;">
+            <span class="label">Total Pendapatan</span>
+            <span class="val" id="pOmzet">Rp 30.000.000</span>
+          </div>
+          <div class="list-row">
+            <span class="label">HPP per kg</span>
+            <span class="val" id="pHpp">Rp 12.500</span>
+          </div>
+          <div class="list-row" style="padding-bottom:0;">
+            <span class="label">Estimasi Laba Bersih</span>
+            <span class="val" id="pLaba" style="color:var(--accent);">Rp 15.000.000</span>
+          </div>
+        </div>
+        <button class="btn btn-outline no-print" style="margin-top:12px;" onclick="exportPDF('tab-panen')">Export Analisis PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="tab-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      Beranda
+    </button>
+    <button class="nav-item" data-target="tab-calc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="12" y2="14"></line></svg>
+      Pupuk
+    </button>
+    <button class="nav-item" data-target="tab-log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      Logbook
+    </button>
+    <button class="nav-item" data-target="tab-ai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      Asisten
+    </button>
+    <button class="nav-item" data-target="tab-panen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      Panen
+    </button>
+  </nav>
+
+  <!-- Settings Sheet -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Pengaturan Tampilan & Data</div>
+        <button class="icon-btn" id="closeSettings">&times;</button>
+      </div>
+
+      <div class="field">
+        <label>Nuansa Aksen Minimalis</label>
+        <div class="swatch-row">
+          <button class="swatch-btn active" data-set-accent="sage">
+            <span class="swatch-dot" style="background:#3F624D;"></span>Sage
+          </button>
+          <button class="swatch-btn" data-set-accent="slate">
+            <span class="swatch-dot" style="background:#475569;"></span>Slate
+          </button>
+          <button class="swatch-btn" data-set-accent="amber">
+            <span class="swatch-dot" style="background:#8B693D;"></span>Amber
+          </button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>Gemini API Key (Opsional untuk AI Online)</label>
+        <input type="password" id="apiKeyInput" placeholder="Tempel AIzaSy..." />
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <button class="btn btn-outline" id="backupBtn">Backup JSON</button>
+        <button class="btn" id="saveSettingsBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const fmtRp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+    // Theme & Accent
+    const savedTheme = localStorage.getItem('kc_theme') || 'light';
+    const savedAccent = localStorage.getItem('kc_accent') || 'sage';
+    html.setAttribute('data-theme', savedTheme);
+    html.setAttribute('data-accent', savedAccent);
+    updateSwatchUI(savedAccent);
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('kc_theme', next);
+    });
+
+    function updateSwatchUI(acc) {
+      document.querySelectorAll('[data-set-accent]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setAccent === acc);
+      });
+    }
+    document.querySelectorAll('[data-set-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const acc = btn.dataset.setAccent;
+        html.setAttribute('data-accent', acc);
+        localStorage.setItem('kc_accent', acc);
+        updateSwatchUI(acc);
+      });
+    });
+
+    // Live Clock (WIB)
+    function tick() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent =
+        now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) +
+        ' · ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    }
+    tick(); setInterval(tick, 30000);
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Stage
+    const stageSelect = document.getElementById('stageSelect');
+    const savedStage = localStorage.getItem('kc_stage') || 'Vegetatif';
+    stageSelect.value = savedStage;
+    document.getElementById('stageBadge').textContent = savedStage;
+    stageSelect.addEventListener('change', () => {
+      localStorage.setItem('kc_stage', stageSelect.value);
+      document.getElementById('stageBadge').textContent = stageSelect.value;
+    });
+
+    // Weather (Open-Meteo Bojonegoro)
+    async function loadWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-7.15&longitude=111.88&current=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FJakarta');
+        const data = await res.json();
+        const c = data.current;
+        document.getElementById('wTemp').textContent = `${c.temperature_2m} °C`;
+        document.getElementById('wHum').textContent = `${c.relative_humidity_2m} %`;
+        const code = c.weather_code;
+        document.getElementById('wDesc').textContent =
+          code === 0 ? 'Cerah' : code < 4 ? 'Berawan' : code < 70 ? 'Hujan Ringan' : 'Waspada Hujan';
+      } catch {
+        document.getElementById('wDesc').textContent = 'Offline (tidak ada koneksi)';
+      }
+    }
+    loadWeather();
+    document.getElementById('refreshWeather').addEventListener('click', loadWeather);
+
+    // Calculator Segmented Tabs
+    document.querySelectorAll('[data-calc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-calc]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['kocor', 'semprot', 'poc'].forEach(id => {
+          document.getElementById('calc-' + id).style.display = id === btn.dataset.calc ? 'block' : 'none';
+        });
+      });
+    });
+
+    function calcKocor() {
+      const vol = +document.getElementById('kocorVol').value || 0;
+      const dose = +document.getElementById('kocorDose').value || 0;
+      const plants = +document.getElementById('kocorPlants').value || 1;
+      document.getElementById('kocorResult').textContent = (vol * dose).toLocaleString('id-ID') + ' g/ml';
+      document.getElementById('kocorPerPlant').textContent = Math.round((vol * 1000) / plants) + ' ml larutan per tanaman';
+    }
+    ['kocorVol', 'kocorDose', 'kocorPlants'].forEach(id => document.getElementById(id).addEventListener('input', calcKocor));
+
+    function calcSpray() {
+      const vol = +document.getElementById('sprayVol').value || 0;
+      const dose = +document.getElementById('sprayDose').value || 0;
+      document.getElementById('sprayResult').textContent = (vol * dose).toFixed(1) + ' ml/g';
+    }
+    ['sprayVol', 'sprayDose'].forEach(id => document.getElementById(id).addEventListener('input', calcSpray));
+
+    // Panen Analysis
+    function calcPanen() {
+      const modal = +document.getElementById('pModal').value || 0;
+      const kg = +document.getElementById('pKg').value || 0;
+      const harga = +document.getElementById('pHarga').value || 0;
+      const omzet = kg * harga;
+      const hpp = kg > 0 ? modal / kg : 0;
+      const laba = omzet - modal;
+      document.getElementById('pOmzet').textContent = fmtRp(omzet);
+      document.getElementById('pHpp').textContent = fmtRp(hpp);
+      document.getElementById('pLaba').textContent = fmtRp(laba);
+      document.getElementById('statProfit').textContent = fmtRp(laba);
+    }
+    ['pModal', 'pKg', 'pHarga'].forEach(id => document.getElementById(id).addEventListener('input', calcPanen));
+    calcPanen();
+
+    // Logbook Foto (localStorage)
+    document.getElementById('logDate').valueAsDate = new Date();
+    let logs = JSON.parse(localStorage.getItem('kc_logs') || '[]');
+
+    function renderLogs() {
+      const box = document.getElementById('logList');
+      document.getElementById('statLogs').textContent = logs.length;
+      if (!logs.length) {
+        box.innerHTML = '<p style="color:var(--text-soft); font-size:13px; text-align:center; padding:12px 0;">Belum ada catatan foto tersimpan.</p>';
+        return;
+      }
+      box.innerHTML = logs.map((item, i) => `
+        <div class="log-item">
+          ${item.img ? `<img class="log-thumb" src="${item.img}" alt="Foto">` : `<div class="log-thumb"></div>`}
+          <div class="log-body">
+            <div class="log-meta">
+              <span class="badge ${item.cat === 'Hama' ? 'badge-danger' : item.cat === 'Penyakit' ? 'badge-warn' : ''}">${item.cat}</span>
+              <span class="log-date">${item.date}</span>
+            </div>
+            <div class="log-note">${item.note}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderLogs();
+
+    document.getElementById('saveLogBtn').addEventListener('click', () => {
+      const file = document.getElementById('logPhoto').files[0];
+      const cat = document.getElementById('logCategory').value;
+      const date = document.getElementById('logDate').value;
+      const note = document.getElementById('logNote').value.trim();
+      if (!note) return alert('Isi catatan gejala terlebih dahulu.');
+
+      const saveEntry = img => {
+        logs.unshift({ img, cat, date, note });
+        localStorage.setItem('kc_logs', JSON.stringify(logs));
+        document.getElementById('logNote').value = '';
+        document.getElementById('logPhoto').value = '';
+        renderLogs();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => saveEntry(e.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveEntry('');
+      }
+    });
+
+    // Settings Modal & API Key
+    const modal = document.getElementById('settingsModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    apiKeyInput.value = localStorage.getItem('kc_api_key') || '';
+    const updateAiBadge = () => {
+      document.getElementById('aiModeBadge').textContent = localStorage.getItem('kc_api_key') ? 'AI Online' : 'Mode Lokal';
+    };
+    updateAiBadge();
+
+    document.getElementById('settingsBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeSettings').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      localStorage.setItem('kc_api_key', apiKeyInput.value.trim());
+      updateAiBadge();
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('backupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ logs, stage: stageSelect.value }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'king-cabe-backup.json';
+      a.click();
+    });
+
+    // Hybrid AI Chat
+    const chatBox = document.getElementById('chatBox');
+    function addMsg(text, role) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById('sendChatBtn').addEventListener('click', async () => {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      addMsg(q, 'user');
+
+      const key = localStorage.getItem('kc_api_key');
+      if (!key) {
+        const lower = q.toLowerCase();
+        let reply = 'Mode lokal aktif. Tambahkan Gemini API Key di Pengaturan untuk jawaban mendalam.';
+        if (lower.includes('kutu') || lower.includes('keriting') || lower.includes('thrips')) {
+          reply = 'Indikasi hama pengisap (thrips/tungau). Rotasi bahan aktif abamektin dan imidakloprid sesuai dosis label, semprot sore hari ke bawah daun.';
+        } else if (lower.includes('layu') || lower.includes('jamur')) {
+          reply = 'Periksa drainase lahan. Kurangi pupuk N berlebih, tingkatkan kalsium/trichoderma di zona perakaran.';
+        } else if (lower.includes('pupuk') || lower.includes('kocor')) {
+          reply = 'Fase vegetatif fokus N & P seimbang; fase generatif naikkan P & K (MKP/KNO3) plus kalsium untuk mencegah rontok bunga.';
+        }
+        setTimeout(() => addMsg(reply, 'bot'), 250);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Kamu adalah asisten agronomi cabai King cabe. Jawab singkat, praktis, bahasa Indonesia. Pertanyaan: ${q}` }] }]
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Tidak ada respons dari API.';
+        addMsg(text, 'bot');
+      } catch {
+        addMsg('Gagal terhubung ke API. Periksa koneksi atau API Key.', 'bot');
+      }
+    });
+
+    // Export PDF helper
+    function exportPDF(panelId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('print-target'));
+      document.getElementById(panelId).classList.add('print-target');
+      window.print();
+    }
+  </script>
+</body>
+</html>
