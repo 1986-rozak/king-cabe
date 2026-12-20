@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.5 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>King cabe v1.6 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -408,16 +409,107 @@
     .rp-avoid { break-inside: avoid; page-break-inside: avoid; }
     .rp-pb { page-break-before: always; break-before: page; }
   }
+
+  /* ====== MODE TERIK MATAHARI (OUTDOOR HIGH CONTRAST) ====== */
+  [data-theme="sun"] {
+    --bg: #FFFFFF; --card: #FFFFFF; --surface: #F2F4F2; --item-bg: #FFFFFF;
+    --seg-bg: #DCE2DC; --input-bg: #FFFFFF; --header-bg: #0A3818;
+    --green: #0A3818; --green-btn: #0A3818; --green-2: #0F5123;
+    --green-soft: #DDF7E3; --green-txt: #062810;
+    --red: #A30000; --red-soft: #FFE0E0; --red-txt: #5C0000;
+    --gold: #B45309; --gold-soft: #FFF0B3; --gold-txt: #5C2800;
+    --gray-soft: #E0E4E7; --gray-txt: #1A242B;
+    --text: #000000; --muted: #222E27; --border: #1A241E;
+    --chart-bg: #FFFFFF; --chart-bar: #0A3818; --chart-txt: #000000; --chart-axis: #1A241E;
+    --nav-bg: #FFFFFF; --shadow: rgba(0,0,0,.18); --modal-bg: #FFFFFF;
+    --bubble-ai: #F2F4F2; --bubble-user: #0A3818; --bubble-user-txt: #FFFFFF;
+    --code-bg: #E0E4E7;
+    color-scheme: light;
+  }
+  [data-theme="sun"] .card, [data-theme="sun"] .item, [data-theme="sun"] .stat, [data-theme="sun"] input, [data-theme="sun"] select, [data-theme="sun"] textarea {
+    border-width: 1.5px;
+  }
+
+  /* ====== ANIMASI KLIK, TRANSISI & RESPONSIF v1.6 ====== */
+  button, .btn, .chip, .icon-btn, .nav-btn, .wx-tz-btn, .fab-ai, .seg button {
+    position: relative;
+    overflow: hidden;
+    transition: transform .13s cubic-bezier(.22,1,.36,1), background-color .18s ease, box-shadow .18s ease, border-color .18s ease, opacity .15s ease;
+    touch-action: manipulation;
+  }
+  .btn:active:not(:disabled),
+  .chip:active,
+  .icon-btn:active,
+  .wx-tz-btn:active,
+  .seg button:active,
+  .fab-ai:active {
+    transform: scale(.94);
+  }
+  .nav-btn:active { transform: scale(.90); }
+  .nav-btn .ico { transition: transform .22s cubic-bezier(.34,1.56,.64,1); display: inline-block; }
+  .nav-btn.active .ico { transform: translateY(-2px) scale(1.12); }
+  .fab-ai { animation: kcFabFloat 3.4s ease-in-out infinite; }
+  @keyframes kcFabFloat {
+    0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.32); }
+    50% { box-shadow: 0 10px 24px rgba(217,119,6,.42); }
+  }
+  .kc-ripple {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: rgba(255,255,255,.35);
+    transform: scale(0); animation: kcRipple .48s ease-out forwards;
+  }
+  @keyframes kcRipple { to { transform: scale(2.8); opacity: 0; } }
+  .view.active { animation: kcViewIn .24s cubic-bezier(.22,1,.36,1); }
+  @keyframes kcViewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .modal.open { animation: kcFadeIn .18s ease; }
+  .modal.open .sheet, .modal.open .chat-sheet {
+    animation: kcSheetUp .26s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes kcFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes kcSheetUp {
+    from { opacity: .4; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .container { max-width: clamp(320px, 96vw, 960px); padding: clamp(10px, 2.5vw, 18px); }
+  @media (max-width: 360px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .nav-btn { font-size: 9.5px; gap: 1px; }
+    .brand h1 { font-size: 15px; }
+  }
+  @media (min-width: 768px) {
+    .grid-2 { gap: 12px; }
+    .grid-3 { gap: 12px; }
+    .bottom-nav {
+      left: 50%; right: auto; transform: translateX(-50%);
+      width: min(720px, 92vw); bottom: 10px;
+      border-radius: 18px; border: 1px solid var(--border);
+    }
+    .modal { align-items: center; }
+    .sheet, .chat-sheet { border-radius: 18px; max-height: 86dvh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  .seg-4 { grid-template-columns: repeat(4, 1fr); }
+  .mic-btn {
+    min-width: 38px; min-height: 38px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 16px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .mic-btn.listening { background: var(--red); color: #fff; border-color: var(--red); animation: wx-pulse 1s infinite; }
+  .stock-low { border-left: 4px solid var(--red); }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo">🌶️</div>
+    <div class="brand-logo" style="padding:0;overflow:hidden"><img src="./icon.svg" alt="King cabe" style="width:100%;height:100%;display:block;object-fit:cover"></div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.5 • Full AI + Cuaca</small>
+      <small>v1.6 • Cabai Presisi</small>
     </div>
   </div>
   <div class="top-actions">
@@ -444,8 +536,12 @@
       <div id="calc-items"></div>
     </div>
     <div class="card">
-      <div class="card-title">Takaran &amp; Urutan Pencampuran</div>
+      <div class="card-title"><span>Takaran &amp; Urutan Pencampuran</span><button class="btn btn-soft btn-sm" onclick="deductSelectedStock()">📦 Potong Stok</button></div>
       <div id="calc-result"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📦 Inventaris Stok Pupuk &amp; Pestisida</span><button class="btn btn-outline btn-sm" onclick="openStockEditor()">Edit Stok</button></div>
+      <div id="calc-stock-summary"></div>
     </div>
   </section>
   <section id="view-poc" class="view"></section>
@@ -457,7 +553,7 @@
     <div id="doc-panel-diag">
       <div class="card">
         <div class="card-title">Dokter Cabai &amp; Rotasi IRAC/FRAC</div>
-        <input type="search" id="doc-search" placeholder="Cari gejala, hama, penyakit, atau bahan aktif..." oninput="onDocSearch(this.value)" style="margin-bottom:8px">
+        <div class="row" style="margin-bottom:8px"><input type="search" id="doc-search" placeholder="Cari gejala, hama, penyakit, atau bahan aktif..." oninput="onDocSearch(this.value)" style="flex:1"><button type="button" class="mic-btn" onclick="startVoiceInput('doc-search', v => onDocSearch(v))" title="Input Suara">🎤</button></div>
         <div class="chips" id="doc-filters"></div>
       </div>
       <div id="doc-list"></div>
@@ -508,10 +604,11 @@
 
     <div style="margin-bottom:10px">
       <label class="fld">Tampilan / Mode Layar HP</label>
-      <div class="seg seg-3" style="margin-bottom:4px">
-        <button type="button" id="th-auto" onclick="setThemePref('auto')">⚙️ Otomatis</button>
+      <div class="seg seg-4" style="margin-bottom:4px">
+        <button type="button" id="th-auto" onclick="setThemePref('auto')">⚙️ Auto</button>
         <button type="button" id="th-light" onclick="setThemePref('light')">☀️ Terang</button>
         <button type="button" id="th-dark" onclick="setThemePref('dark')">🌙 Gelap</button>
+        <button type="button" id="th-sun" onclick="setThemePref('sun')">🔆 Terik</button>
       </div>
       <div class="muted">Saat cetak PDF, laporan otomatis memakai latar putih A4 yang hemat tinta.</div>
     </div>
@@ -570,7 +667,8 @@
     </div>
     <button class="btn btn-primary btn-block" onclick="saveSettings()" style="margin-bottom:8px">Simpan Default Kebun</button>
     <div id="btn-pwa-wrap" style="display:none;margin-bottom:8px">
-      <button class="btn btn-gold btn-block" onclick="triggerPwaInstall()">📲 Pasang King cabe ke Layar Utama</button>
+      <button class="btn btn-gold btn-block" onclick="triggerPwaInstall()" style="margin-bottom:6px">📲 Pasang King cabe ke Layar Utama</button>
+      <button class="btn btn-soft btn-block btn-sm" onclick="checkPwaUpdate()" style="margin-bottom:6px">🔄 Cek Update Versi (PWA)</button>
     </div>
     <button class="btn btn-soft btn-block btn-sm" onclick="downloadPngIcons()" style="margin-bottom:4px">🎨 Unduh Ikon PNG 192 &amp; 512 (Opsional PWA)</button>
     <div class="muted" id="pwa-status-text" style="margin-bottom:8px"></div>
@@ -852,6 +950,7 @@
       <div id="chat-attach-preview" class="chat-attach-bar" style="display:none"></div>
       <div class="chat-input-row">
         <label class="chat-ico-btn" title="Kamera / Galeri">📸<input type="file" accept="image/*" hidden onchange="onChatPhotoPicked(event)"></label>
+        <button class="chat-ico-btn" onclick="startVoiceInput('chat-input')" title="Dikte Suara">🎤</button>
         <button class="chat-ico-btn" onclick="openPickLogPhoto()" title="Pilih dari Logbook Foto">🗂️</button>
         <textarea id="chat-input" rows="1" placeholder="Tanya bebas apa saja soal cabai, pupuk, foto gejala..." onkeydown="onChatKeydown(event)"></textarea>
         <button class="btn btn-primary" id="chat-send-btn" onclick="sendChatMessage()" style="min-height:42px;padding:0 14px">Kirim</button>
@@ -1867,7 +1966,7 @@ function loadDB() {
   return createDefaultDB();
 }
 function saveDB() {
-  db.meta.updatedAt = todayISO(); db.meta.version = '1.5.0';
+  db.meta.updatedAt = todayISO(); db.meta.version = '1.6.0';
   try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
   catch (e) { showToast('Memori browser penuh! Coba Backup JSON lalu hapus foto lama.'); return false; }
 }
@@ -1882,21 +1981,22 @@ function applyTheme() {
   const resolved = getResolvedTheme();
   document.documentElement.setAttribute('data-theme', resolved);
   const meta = document.getElementById('meta-theme-color');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0B2616' : '#14532D');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0B2616' : (resolved === 'sun' ? '#0A3818' : '#14532D'));
   const qbtn = document.getElementById('btn-theme-quick');
-  if (qbtn) { qbtn.textContent = resolved === 'dark' ? '☀️' : '🌙'; qbtn.title = resolved === 'dark' ? 'Pindah ke Mode Terang' : 'Pindah ke Mode Gelap'; }
+  if (qbtn) { qbtn.textContent = resolved === 'dark' ? '☀️' : (resolved === 'sun' ? '🔆' : '🌙'); qbtn.title = 'Ganti Mode Layar (Terang / Gelap / Terik)'; }
   const pref = db.settings.theme || 'auto';
-  ['auto', 'light', 'dark'].forEach(k => {
+  ['auto', 'light', 'dark', 'sun'].forEach(k => {
     const el = document.getElementById('th-' + k);
     if (el) el.classList.toggle('active', pref === k);
   });
 }
 function setThemePref(pref) {
   db.settings.theme = pref; saveDB(); applyTheme();
-  showToast(pref === 'auto' ? 'Tema ikut sistem HP' : (pref === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif'));
+  showToast(pref === 'auto' ? 'Tema ikut sistem HP' : (pref === 'dark' ? 'Mode Gelap aktif' : (pref === 'sun' ? 'Mode Terik Matahari aktif' : 'Mode Terang aktif')));
 }
 function quickToggleTheme() {
-  setThemePref(getResolvedTheme() === 'dark' ? 'light' : 'dark');
+  const cur = getResolvedTheme();
+  setThemePref(cur === 'light' ? 'dark' : (cur === 'dark' ? 'sun' : 'light'));
 }
 sysDarkMQ.addEventListener?.('change', () => { if ((db.settings.theme || 'auto') === 'auto') applyTheme(); });
 
@@ -3096,19 +3196,16 @@ function rrPath(ctx, x, y, w, h, r) {
 }
 function downloadPngIcons() {
   [192, 512].forEach((sz, idx) => {
-    const c = document.createElement('canvas'); c.width = sz; c.height = sz;
-    const ctx = c.getContext('2d'); ctx.scale(sz / 512, sz / 512);
-    const g = ctx.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#166534'); g.addColorStop(1, '#0D3B20');
-    ctx.fillStyle = g; rrPath(ctx, 0, 0, 512, 512, 108); ctx.fill();
-    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 12; rrPath(ctx, 28, 28, 456, 456, 86); ctx.stroke();
-    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.moveTo(174, 166); ctx.lineTo(194, 106); ctx.lineTo(256, 140); ctx.lineTo(318, 106); ctx.lineTo(338, 166); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.ellipse(266, 212, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.moveTo(294, 218); ctx.bezierCurveTo(328, 242, 328, 336, 254, 402); ctx.bezierCurveTo(220, 432, 178, 430, 162, 414); ctx.bezierCurveTo(188, 394, 214, 358, 228, 310); ctx.bezierCurveTo(242, 262, 246, 216, 294, 218); ctx.closePath(); ctx.fill();
-    setTimeout(() => c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `icon-${sz}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }, 'image/png'), idx * 450);
+    const a = document.createElement('a');
+    a.href = `./icon-${sz}.png`;
+    a.download = `icon-${sz}.png`;
+    setTimeout(() => { document.body.appendChild(a); a.click(); a.remove(); }, idx * 350);
   });
   showToast('Mengunduh icon-192.png & icon-512.png');
 }
 async function exportJSON(withPhotos) {
+  db.meta.lastBackupAt = todayISO();
+  saveDB();
   const payload = JSON.parse(JSON.stringify(db));
   payload._weatherSettings = kcSettings;
   payload._weatherBlocks = kcSavedBlocks;
@@ -3193,6 +3290,242 @@ if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, !navigator.onL
 kcFetchWeather(false);
 window.addEventListener('online', () => { kcFetchWeather(false); });
 window.addEventListener('offline', () => { if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, true); else { kcSetStatus('error', 'Offline'); kcSyncWeatherUI(); } });
+
+/* ====== KING CABE v1.6 — FITUR BARU & POLISH ====== */
+
+// 1. Ripple efek klik/sentuh
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.btn, .chip, .icon-btn, .nav-btn, .wx-tz-btn, .fab-ai, .seg button');
+  if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), sz = Math.max(r.width, r.height);
+  const dot = document.createElement('span');
+  dot.className = 'kc-ripple';
+  dot.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX - r.left - sz/2}px;top:${e.clientY - r.top - sz/2}px`;
+  el.appendChild(dot);
+  dot.addEventListener('animationend', () => dot.remove());
+});
+
+// 2. Cek Pembaruan PWA
+function checkPwaUpdate() {
+  if (!('serviceWorker' in navigator)) return showToast('Browser tidak mendukung Service Worker.');
+  navigator.serviceWorker.getRegistration().then(reg => {
+    if (!reg) return showToast('PWA belum terdaftar (buka via GitHub Pages).');
+    reg.update().then(() => {
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        showToast('Versi baru siap! Memuat ulang...');
+        setTimeout(() => location.reload(), 900);
+      } else {
+        showToast('Sudah versi terbaru (v1.6).');
+      }
+    }).catch(() => showToast('Gagal cek pembaruan (offline).'));
+  });
+}
+
+// 3. Input Suara (Web Speech API id-ID)
+function startVoiceInput(targetId, onDone) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return showToast('Input suara belum didukung di browser ini. Gunakan Chrome Android.');
+  const input = document.getElementById(targetId);
+  if (!input) return;
+  const btn = document.activeElement && document.activeElement.classList.contains('mic-btn') ? document.activeElement : null;
+  try {
+    const rec = new SR();
+    rec.lang = 'id-ID';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (btn) btn.classList.add('listening');
+    showToast('Mendengarkan... silakan bicara.');
+    rec.onresult = ev => {
+      const txt = ev.results[0][0].transcript;
+      input.value = input.value ? (input.value + ' ' + txt) : txt;
+      if (typeof onDone === 'function') onDone(input.value);
+      input.focus();
+      showToast('Suara tercatat!');
+    };
+    rec.onerror = () => showToast('Gagal menangkap suara, coba ulang.');
+    rec.onend = () => { if (btn) btn.classList.remove('listening'); };
+    rec.start();
+  } catch (e) {
+    if (btn) btn.classList.remove('listening');
+    showToast('Izin mikrofon ditolak atau tidak tersedia.');
+  }
+}
+
+// 4. Inventaris Stok Pupuk & Pestisida
+function ensureStockDB() {
+  if (!db.stocks || typeof db.stocks !== 'object') db.stocks = {};
+}
+function renderStockSummary() {
+  ensureStockDB();
+  const box = document.getElementById('calc-stock-summary');
+  if (!box) return;
+  const keys = Object.keys(db.stocks);
+  if (!keys.length) {
+    box.innerHTML = '<div class="muted">Belum ada stok tercatat. Klik <b>Edit Stok</b> untuk memasukkan sisa pupuk/pestisida di gudang.</div>';
+    return;
+  }
+  const low = [];
+  const rows = keys.map(id => {
+    const prod = db.products.find(p => p.id === id);
+    const s = db.stocks[id];
+    const isLow = Number(s.qty) <= Number(s.min || 0);
+    if (isLow) low.push(prod ? prod.name : id);
+    return `<div class="item ${isLow ? 'stock-low' : ''}" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
+      <div><b>${esc(prod ? prod.name : id)}</b><div class="muted">Batas menipis: ${s.min || 0} ${esc(s.unit || 'g/ml')}</div></div>
+      <span class="badge ${isLow ? 'red' : ''}">${fmtNum(s.qty)} ${esc(s.unit || 'g/ml')}</span>
+    </div>`;
+  }).join('');
+  box.innerHTML = (low.length ? `<div class="alert danger" style="margin-bottom:8px">⚠️ Stok menipis: <b>${esc(low.join(', '))}</b></div>` : '') + rows;
+}
+function openStockEditor() {
+  ensureStockDB();
+  const list = ui.calcSelected.length ? db.products.filter(p => ui.calcSelected.includes(p.id)) : db.products.slice(0, 6);
+  const name = prompt('Masukkan nama/ID produk untuk atur stok:\n' + list.map((p, i) => `${i+1}. ${p.name}`).join('\n') + '\n(Ketik nomor 1-' + list.length + ')');
+  const idx = Number(name) - 1;
+  if (isNaN(idx) || !list[idx]) return;
+  const prod = list[idx];
+  const cur = db.stocks[prod.id]?.qty ?? 1000;
+  const qty = prompt(`Stok saat ini untuk ${prod.name} (gram atau ml):`, String(cur));
+  if (qty === null) return;
+  const min = prompt('Batas peringatan stok menipis (gram atau ml):', String(db.stocks[prod.id]?.min ?? 200));
+  db.stocks[prod.id] = { qty: Math.max(0, Number(qty) || 0), min: Math.max(0, Number(min) || 0), unit: prod.unit || 'g/ml' };
+  saveDB();
+  renderStockSummary();
+  showToast('Stok diperbarui!');
+}
+function deductSelectedStock() {
+  ensureStockDB();
+  if (!ui.calcSelected.length) return showToast('Pilih produk dulu di kalkulator.');
+  const tanks = Math.max(1, Number(ui.calcTanks || 1));
+  let deducted = 0;
+  ui.calcSelected.forEach(id => {
+    const prod = db.products.find(p => p.id === id);
+    if (!prod || !db.stocks[id]) return;
+    const dose = ui.calcMode === 'kocor' ? Number(prod.doseKocor || prod.dose || 0) : Number(prod.doseSpray || prod.dose || 0);
+    const used = dose * Number(ui.calcTankL || 16) * tanks;
+    if (used > 0) {
+      db.stocks[id].qty = Math.max(0, Number(db.stocks[id].qty) - used);
+      deducted++;
+    }
+  });
+  saveDB();
+  renderStockSummary();
+  showToast(deducted ? `Stok ${deducted} produk berhasil dipotong.` : 'Atur stok dulu lewat Edit Stok agar bisa terpotong.');
+}
+
+// 5. Pengingat PHI (Batas Aman Panen) & Share WhatsApp
+function getActivePhiWarning(plotId) {
+  const logs = (db.rotationLogs || []).filter(r => r.plotId === plotId);
+  if (!logs.length) return null;
+  const latest = logs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+  const phiDays = Number(latest.phi || 7);
+  const daysSince = Math.max(0, diffDays(latest.date));
+  const remain = phiDays - daysSince;
+  if (remain > 0) return { name: latest.active || latest.name || 'Pestisida', date: latest.date, remain, phiDays };
+  return null;
+}
+function shareToWhatsApp() {
+  const pl = activePlot();
+  const hst = diffDays(pl.startDate);
+  const phase = getPhaseForHst(hst);
+  const hvList = db.harvests.filter(x => x.plotId === pl.id);
+  const hvKg = hvList.reduce((a, b) => a + Number(b.kg || 0), 0);
+  const hvOmz = hvList.reduce((a, b) => a + Number(b.kg || 0) * Number(b.pricePerKg || 0), 0);
+  const exSum = db.expenses.filter(x => x.plotId === pl.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+  const phi = getActivePhiWarning(pl.id);
+  const msg = [
+    `*Laporan King cabe v1.6*`,
+    `Lahan: ${pl.name} (${pl.variety})`,
+    `Umur: ${hst} HST • Fase: ${phase.name}`,
+    `Total Modal: ${fmtRp(exSum)}`,
+    `Total Panen: ${fmtNum(hvKg)} kg (${fmtRp(hvOmz)})`,
+    phi ? `⚠️ PHI: Tunda petik ${phi.remain} hari lagi (${phi.name})` : `✅ Aman panen (PHI terpenuhi)`
+  ].join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// 6. Edit / Hapus Blok Lahan
+function editActivePlot() {
+  const pl = activePlot();
+  const nm = prompt('Ubah nama blok lahan:', pl.name);
+  if (!nm) return;
+  const pop = prompt('Ubah jumlah populasi pohon:', String(pl.population || 1000));
+  pl.name = nm.trim();
+  if (pop !== null && !isNaN(Number(pop)) && Number(pop) > 0) pl.population = Number(pop);
+  saveDB();
+  renderAll();
+  showToast('Blok lahan diperbarui!');
+}
+function deleteActivePlot() {
+  if ((db.plots || []).length <= 1) return showToast('Minimal harus ada 1 blok lahan.');
+  const pl = activePlot();
+  if (!confirm(`Hapus blok "${pl.name}" beserta riwayatnya?`)) return;
+  db.plots = db.plots.filter(p => p.id !== pl.id);
+  db.settings.activePlotId = db.plots[0].id;
+  saveDB();
+  renderAll();
+  showToast('Blok lahan dihapus.');
+}
+
+// 7. Tambahan Banner v1.6 di Beranda (Cuaca Live Sync, PHI, Pengingat Backup 7 Hari, Tombol WA/Edit Blok)
+const _origRenderHome = renderHome;
+renderHome = function() {
+  _origRenderHome();
+  const view = document.getElementById('view-home');
+  if (!view) return;
+  const pl = activePlot();
+
+  // Sinkronkan weatherAlert ke data Open-Meteo live jika mode otomatis aktif
+  if (typeof kcCache !== 'undefined' && kcCache && kcCache.data && typeof kcSettings !== 'undefined' && !kcSettings.manualWeather) {
+    const idx = typeof kcFindCurrentHourlyIdx === 'function' ? kcFindCurrentHourlyIdx(kcCache.data) : 0;
+    const h = kcCache.data.hourly || {};
+    const rainProb = Number((h.precipitation_probability || [])[idx] || 0);
+    const rh = Number((h.relative_humidity_2m || [])[idx] || 0);
+    const oldAlert = view.querySelector('.alert');
+    if (oldAlert && (rainProb >= 50 || rh >= 85)) {
+      oldAlert.className = 'alert danger';
+      oldAlert.innerHTML = `⚠️ <b>Alert Cuaca Live:</b> Peluang hujan <b>${rainProb}%</b> &amp; lembap <b>${rh}%</b>. Risiko <b>Patek &amp; Phytophthora</b> meningkat — tunda semprot atau wajib tambah perekat.`;
+    }
+  }
+
+  // Banner PHI (Batas Aman Panen)
+  const phi = getActivePhiWarning(pl.id);
+  if (phi) {
+    const phiEl = document.createElement('div');
+    phiEl.className = 'alert danger';
+    phiEl.innerHTML = `⏳ <b>Pengingat PHI:</b> Tunda petik <b>${phi.remain} hari lagi</b> (aplikasi terakhir: ${esc(phi.name)} pada ${esc(phi.date)}).`;
+    view.prepend(phiEl);
+  }
+
+  // Pengingat Backup JSON 7 hari
+  const lastBk = db.meta && db.meta.lastBackupAt ? diffDays(db.meta.lastBackupAt) : 999;
+  if (lastBk >= 7) {
+    const bkEl = document.createElement('div');
+    bkEl.className = 'alert';
+    bkEl.innerHTML = `💾 <b>Waktunya Backup Data:</b> Sudah ${lastBk === 999 ? 'lama' : lastBk + ' hari'} belum backup JSON. <button class="btn btn-gold btn-xs" onclick="exportJSON(false)">Backup Sekarang</button>`;
+    view.prepend(bkEl);
+  }
+
+  // Aksi cepat v1.6 (WhatsApp + Edit/Hapus Blok)
+  const bar = document.createElement('div');
+  bar.className = 'card';
+  bar.innerHTML = `<div class="card-title"><span>Aksi Cepat v1.6</span><span class="badge">Cabai</span></div>
+    <div class="grid-3">
+      <button class="btn btn-primary btn-sm" onclick="shareToWhatsApp()">📲 Kirim WA</button>
+      <button class="btn btn-soft btn-sm" onclick="editActivePlot()">✏️ Edit Blok</button>
+      <button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="deleteActivePlot()">🗑️ Hapus</button>
+    </div>`;
+  view.appendChild(bar);
+};
+
+// Hook renderStockSummary when Calc renders
+const _origRenderCalc = renderCalc;
+renderCalc = function() {
+  _origRenderCalc();
+  renderStockSummary();
+};
+
 </script>
 </body>
 </html>
