@@ -1,12 +1,5 @@
-const CACHE_NAME = 'king-cabe-v1.6';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE_NAME = 'king-cabe-v1.5';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', ev => {
   ev.waitUntil(
@@ -20,12 +13,6 @@ self.addEventListener('activate', ev => {
       Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
-});
-
-self.addEventListener('message', ev => {
-  if (ev.data && ev.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
 });
 
 self.addEventListener('fetch', ev => {
