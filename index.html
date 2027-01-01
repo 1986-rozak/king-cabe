@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.5 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
+<title>King cabe v1.6 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -408,6 +408,130 @@
     .rp-avoid { break-inside: avoid; page-break-inside: avoid; }
     .rp-pb { page-break-before: always; break-before: page; }
   }
+
+  /* ====== UI MOTION v1.6 — adaptasi vanilla library animasi ======
+     Bezier Easing: kurva utama. Motion: spring. Liquid Glass: nav kaca.
+     React Bits: aurora + spotlight. Magic UI: border beam + shimmer.
+     Animate UI: checkbox/modal/toast. NumberFlow: angka tabular. */
+  :root { --kc-ease: cubic-bezier(.22,1,.36,1); --kc-spring: cubic-bezier(.34,1.56,.64,1); }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(420px 260px at 12% -4%, rgba(22,163,74,.14), transparent 65%),
+      radial-gradient(380px 240px at 96% 8%, rgba(245,158,11,.12), transparent 65%),
+      radial-gradient(460px 300px at 50% 108%, rgba(200,30,30,.07), transparent 65%);
+  }
+  [data-theme="dark"] body::before { opacity: .55; }
+  .topbar {
+    background: linear-gradient(120deg, rgba(13,56,30,.94), rgba(20,83,45,.90) 60%, rgba(22,101,52,.88));
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid rgba(255,255,255,.20);
+    box-shadow: 0 4px 18px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .brand h1 .kc-letter { display: inline-block; animation: kc-letter-in .55s var(--kc-spring) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes kc-letter-in { from { opacity: 0; transform: translateY(7px) rotate(-4deg); } to { opacity: 1; transform: none; } }
+  .brand-logo { transition: transform .35s var(--kc-spring); }
+  .brand:active .brand-logo { transform: scale(.9) rotate(-6deg); }
+  .bottom-nav {
+    background: rgba(255,255,255,.84);
+    -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+    border-top: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 -6px 22px rgba(20,40,28,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  }
+  [data-theme="dark"] .bottom-nav { background: rgba(18,27,22,.84); border-top-color: rgba(255,255,255,.09); box-shadow: 0 -6px 22px rgba(0,0,0,.4); }
+  .nav-btn { border-radius: 12px; margin: 5px 2px; transition: color .25s var(--kc-ease), background .25s var(--kc-ease); }
+  .nav-btn .ico { transition: transform .4s var(--kc-spring); }
+  .nav-btn.active { background: var(--green-soft); }
+  .nav-btn.active .ico { transform: translateY(-2px) scale(1.16); }
+  .nav-btn:active .ico { transform: scale(.88); }
+  .btn, .chip, .seg button, .icon-btn, .wx-tz-btn, .chat-ico-btn {
+    transition: transform .18s var(--kc-ease), background .25s var(--kc-ease), color .25s var(--kc-ease), box-shadow .25s var(--kc-ease), opacity .2s;
+  }
+  .btn:active, .chip:active, .seg button:active, .icon-btn:active, .wx-tz-btn:active, .chat-ico-btn:active { transform: scale(.955); }
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+  .btn-primary:hover::after, .btn-primary:active::after { transform: translateX(120%); transition: transform .65s var(--kc-ease); }
+  .btn.kc-copied { background: #16A34A !important; color: #fff !important; }
+  input, select, textarea { transition: border-color .25s var(--kc-ease), box-shadow .25s var(--kc-ease); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green-2); box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
+  .card { position: relative; transition: box-shadow .3s var(--kc-ease), border-color .3s var(--kc-ease); }
+  .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(22,163,74,.10), transparent 65%);
+    transition: opacity .35s var(--kc-ease);
+  }
+  .card:hover::before { opacity: 1; }
+  .kc-beam { overflow: hidden; }
+  .kc-beam::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--kc-ang,0deg), transparent 0 72%, #F59E0B 84%, #16A34A 92%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: kc-beam-spin 4.5s linear infinite;
+  }
+  @property --kc-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes kc-beam-spin { to { --kc-ang: 360deg; } }
+  .view.kc-enter .card, .view.kc-enter .alert { animation: kc-card-in .5s var(--kc-ease) both; animation-delay: calc(var(--kc-i,0) * 55ms); }
+  @keyframes kc-card-in { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+  .stat b, .wx-temp, .wx-time { font-variant-numeric: tabular-nums; }
+  .prog-bar, .wx-bar-fill { transition: width .8s var(--kc-ease); position: relative; overflow: hidden; }
+  .prog-bar::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+    animation: kc-shimmer 1.8s var(--kc-ease) infinite;
+  }
+  @keyframes kc-shimmer { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+  input[type=checkbox] {
+    appearance: none; -webkit-appearance: none; width: 22px; height: 22px; min-height: 22px;
+    border: 2px solid var(--border); border-radius: 7px; background: var(--input-bg);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    transition: background .25s var(--kc-ease), border-color .25s var(--kc-ease), transform .3s var(--kc-spring);
+  }
+  input[type=checkbox]::after {
+    content: "✓"; color: #fff; font-size: 14px; font-weight: 800; line-height: 1;
+    transform: scale(0) rotate(-30deg); transition: transform .35s var(--kc-spring);
+  }
+  input[type=checkbox]:checked { background: #16A34A; border-color: #16A34A; }
+  input[type=checkbox]:checked::after { transform: scale(1) rotate(0); }
+  input[type=checkbox]:active { transform: scale(.85); }
+  .item { transition: border-color .25s var(--kc-ease), box-shadow .25s var(--kc-ease), transform .25s var(--kc-ease); }
+  .kc-drag-item { display: flex; gap: 4px; align-items: flex-start; }
+  .kc-drag-item .check-row { flex: 1; min-width: 0; }
+  .kc-drag-handle {
+    border: none; background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
+    padding: 8px 3px; cursor: grab; touch-action: none; border-radius: 8px; flex-shrink: 0;
+  }
+  .kc-drag-handle:active { cursor: grabbing; color: var(--green-2); }
+  .kc-dragging { position: relative; z-index: 5; box-shadow: 0 12px 28px rgba(0,0,0,.22); border-color: var(--green-2); opacity: .97; transition: box-shadow .2s; }
+  .modal.open { animation: kc-fade-in .28s var(--kc-ease); }
+  @keyframes kc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .modal.open .sheet, .modal.open .chat-sheet { animation: kc-sheet-in .45s var(--kc-spring); }
+  @keyframes kc-sheet-in { from { transform: translateY(52px); } to { transform: none; } }
+  .toast { transition: opacity .3s var(--kc-ease), transform .45s var(--kc-spring); }
+  .toast.kc-show { animation: kc-toast-in .45s var(--kc-spring); }
+  @keyframes kc-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(.92); } to { opacity: 1; transform: translateX(-50%); } }
+  .fab-ai { transition: transform .35s var(--kc-spring), box-shadow .3s var(--kc-ease); animation: kc-fab-glow 3.2s var(--kc-ease) infinite; }
+  .fab-ai:active { transform: scale(.88); }
+  @keyframes kc-fab-glow { 0%,100% { box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 9px rgba(245,158,11,0); } }
+  .msg-row { animation: kc-msg-in .4s var(--kc-ease) both; }
+  @keyframes kc-msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .kc-trace { min-width: min(270px, 72vw); }
+  .kc-trace-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--green); font-size: 12.5px; margin-bottom: 7px; }
+  .kc-trace-step { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding: 3px 0; opacity: .35; animation: kc-step-on .5s var(--kc-ease) forwards; animation-delay: calc(var(--i) * 1.15s); }
+  .kc-trace-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  @keyframes kc-step-on { to { opacity: 1; color: var(--text); } }
+  .kc-trace-step .kc-trace-dot { animation: kc-dot-on .5s var(--kc-ease) forwards; animation-delay: calc(var(--i) * 1.15s); }
+  @keyframes kc-dot-on { to { background: #16A34A; box-shadow: 0 0 0 4px rgba(22,163,74,.18); } }
+  .kc-trace-bar { height: 5px; border-radius: 999px; background: var(--seg-bg); overflow: hidden; margin-top: 8px; }
+  .kc-trace-bar i { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(90deg,#16A34A,#F59E0B); animation: kc-trace-slide 1.15s var(--kc-ease) infinite alternate; }
+  @keyframes kc-trace-slide { from { transform: translateX(-30%);} to { transform: translateX(185%);} }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -417,7 +541,7 @@
     <div class="brand-logo">🌶️</div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.5 • Full AI + Cuaca</small>
+      <small>v1.6 • Full AI + Cuaca</small>
     </div>
   </div>
   <div class="top-actions">
@@ -1916,6 +2040,7 @@ function getPhaseForHst(hst) {
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
+  el.classList.remove('kc-show'); void el.offsetWidth; el.classList.add('kc-show');
   clearTimeout(window._tt);
   window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
 }
@@ -1937,7 +2062,7 @@ function registerPWA() {
   if (!ok) { swActiveStatus = 'File lokal (upload ke GitHub Pages untuk PWA)'; return; }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(() => { swActiveStatus = window.matchMedia('(display-mode: standalone)').matches ? 'PWA terpasang (v1.5 Full AI + Cuaca)' : 'Service Worker v1.5 aktif'; updatePwaUI(); })
+      .then(() => { swActiveStatus = window.matchMedia('(display-mode: standalone)').matches ? 'PWA terpasang (v1.6 Full AI + Cuaca)' : 'Service Worker v1.6 aktif'; updatePwaUI(); })
       .catch(() => { swActiveStatus = 'Service Worker gagal dimuat'; updatePwaUI(); });
   } else swActiveStatus = 'Browser tidak mendukung Service Worker';
 }
@@ -1976,6 +2101,7 @@ function setTab(tab) {
   document.getElementById('view-' + tab).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   renderAll(); window.scrollTo({ top: 0, behavior: 'instant' });
+  if (typeof kcAnimateView === 'function') kcAnimateView(tab);
 }
 
 /* ====== BERANDA ====== */
@@ -2057,7 +2183,7 @@ function renderHome() {
         <div class="stat green"><label>Panen / Omzet</label><b>${fmtNum(hvKg)} kg • ${fmtRp(hvOmz)}</b></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card kc-beam">
       <div class="card-title"><span>🌶️ Ringkasan Hari Ini</span><span class="badge ${navigator.onLine === false ? 'red' : 'gold'}" id="kc-online-badge">${navigator.onLine === false ? 'Offline — data terakhir' : 'Online'}</span></div>
       <div class="grid-3">
         <div class="stat"><label>Cuaca</label><b>${esc(w)}</b></div>
@@ -2077,7 +2203,7 @@ function renderHome() {
     <div class="card">
       <div class="card-title"><span>🔔 Pengingat Jadwal</span><button class="btn btn-soft btn-sm" onclick="kcEnableReminders()">Aktifkan Notifikasi</button></div>
       <div id="kc-reminder-list">${kcReminderListHtml()}</div>
-      <div class="muted" style="margin-top:6px">Pengingat muncul untuk agenda SOP yang jatuh tempo hari ini / terlambat di semua blok. Notifikasi tampil saat aplikasi dibuka; izinkan notifikasi di browser agar muncul sebagai pemberitahuan HP.</div>
+      <div class="muted" style="margin-top:6px">Pengingat muncul untuk agenda SOP yang jatuh tempo hari ini / terlambat di lahan yang dipilih. Notifikasi tampil saat aplikasi dibuka; izinkan notifikasi di browser agar muncul sebagai pemberitahuan HP.</div>
     </div>
     <div class="card">
       <div class="card-title"><span>Agenda SOP Terdekat</span><button class="btn btn-outline btn-sm" onclick="setTab('sop')">Semua</button></div>
@@ -2106,7 +2232,7 @@ function kcDueTasks() {
 }
 function kcReminderListHtml() {
   const due = kcDueTasks();
-  if (!due.length) return '<div class="muted">Tidak ada agenda jatuh tempo. Semua blok aman. 🌶️</div>';
+  if (!due.length) return '<div class="muted">Tidak ada agenda jatuh tempo di lahan terpilih. Aman. 🌶️</div>';
   return due.slice(0, 6).map(d => `
     <div class="item">
       <div class="row" style="justify-content:space-between"><b>${esc(d.task.title)}</b><span class="badge ${d.late > 0 ? 'red' : 'gold'}">${d.late > 0 ? 'Telat ' + d.late + ' hari' : 'Hari ini'}</span></div>
@@ -2225,10 +2351,11 @@ function renderSOP() {
     <div class="card">
       <div class="card-title"><span>${esc(ph.name)} (${ph.hstMin} s.d. ${ph.hstMax} HST)</span><span class="badge gold">${pct}% Selesai</span></div>
       <div class="muted" style="margin-bottom:4px"><b>Fokus Unsur Hara:</b> ${esc(ph.hara)}</div>
+      <div class="muted" style="margin-bottom:4px">Geser pegangan <b>⠿</b> di kiri agenda untuk mengubah urutannya.</div>
       <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
       <div style="margin-top:10px">${ph.tasks.map(t => {
         const logDate = db.sopLogs[pl.id + '_' + t.id];
-        return `<div class="item"><label class="check-row"><input type="checkbox" ${logDate ? 'checked' : ''} onchange="toggleSopTask('${t.id}')">
+        return `<div class="item kc-drag-item" data-task-id="${t.id}"><button type="button" class="kc-drag-handle" aria-label="Geser untuk mengubah urutan agenda" title="Geser untuk mengubah urutan">⠿</button><label class="check-row"><input type="checkbox" ${logDate ? 'checked' : ''} onchange="toggleSopTask('${t.id}')">
           <div style="flex:1"><div class="row" style="justify-content:space-between;align-items:flex-start"><b class="${logDate ? 'done-txt' : ''}">${esc(t.title)}</b><span class="badge ${t.hst <= hst && !logDate ? 'red' : ''}">${t.hst} HST</span></div>
           <div class="muted">${esc(t.detail)}</div>${logDate ? `<div style="font-size:11px;color:var(--green-2);font-weight:600;margin-top:3px">✔ Dikerjakan pada ${esc(logDate)}</div>` : ''}
           <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn btn-outline btn-xs" onclick="kcEditSopTask('${t.id}')">✏️ Edit</button><button type="button" class="btn btn-outline btn-xs" style="color:var(--red)" onclick="kcDeleteSopTask('${t.id}')">🗑️ Hapus</button></div>
@@ -2989,7 +3116,7 @@ function updateChatModeIndicator() {
   if (!hasKey) {
     b.textContent = 'API Key Kosong'; b.className = 'badge red';
     h.style.display = 'block';
-    h.innerHTML = 'API key belum diatur. Buka ikon <b>⚙️</b> di pojok atas chat lalu klik <b>Pakai Key Bawaan</b> atau tempel API key kamu.';
+    h.innerHTML = 'API key belum diatur. Buka ikon <b>⚙️</b> di pojok atas chat lalu tempel API key Gemini milikmu sendiri.';
   } else if (!on) {
     b.textContent = 'Offline • Butuh Internet'; b.className = 'badge red';
     h.style.display = 'block';
@@ -3040,7 +3167,7 @@ function renderChatMessages() {
       <div class="bubble ${isErr ? 'is-err' : ''}">${m.photoRef ? `<img class="chat-img" src="${PHOTO_PLACEHOLDER}" data-photo-id="${m.photoRef}" alt="Foto">` : ''}<div>${formatChatText(m.text)}</div></div>
       <div class="msg-meta">${isAi ? badge : ''}${m.note ? `<span>${esc(m.note)}</span>` : ''}${actions}${retryBtn}</div>
     </div>`;
-  }).join('') + (chatBusy ? `<div class="msg-row assistant"><div class="bubble muted">✨ Gemini sedang menyusun jawaban...</div></div>` : '');
+  }).join('') + (chatBusy ? `<div class="msg-row assistant"><div class="bubble kc-trace"><div class="kc-trace-head"><span>🤖 Full AI bekerja</span><span class="badge">Gemini</span></div><div class="kc-trace-step" style="--i:0"><span class="kc-trace-dot"></span>Membaca konteks lahan &amp; SOP</div><div class="kc-trace-step" style="--i:1"><span class="kc-trace-dot"></span>Menghubungi Gemini AI</div><div class="kc-trace-step" style="--i:2"><span class="kc-trace-dot"></span>Menyusun jawaban untuk Bos</div><div class="kc-trace-bar"><i></i></div></div></div>` : '');
   hydratePhotoElements(el); el.scrollTop = el.scrollHeight;
 }
 function renderChatAttachPreview() {
@@ -3230,7 +3357,8 @@ async function retryChatMessage(errMsgId) {
 }
 async function executeAiTurn(text, rawUrl, photoRef, userMsgId) {
   chatBusy = true;
-  document.getElementById('chat-send-btn').disabled = true;
+  const kcSendBtn = document.getElementById('chat-send-btn');
+  kcSendBtn.disabled = true; kcSendBtn.textContent = '⏳ Mengirim…';
   renderChatMessages();
   try {
     const res = await callGeminiAPI(text, rawUrl);
@@ -3244,7 +3372,9 @@ async function executeAiTurn(text, rawUrl, photoRef, userMsgId) {
   }
   if (db.chatHistory.length > 50) db.chatHistory = db.chatHistory.slice(-50);
   chatBusy = false;
-  document.getElementById('chat-send-btn').disabled = false;
+  const kcSendBtn2 = document.getElementById('chat-send-btn');
+  kcSendBtn2.disabled = false; kcSendBtn2.textContent = '✓ Terkirim';
+  setTimeout(() => { kcSendBtn2.textContent = 'Kirim'; }, 1400);
   saveDB(); updateChatModeIndicator(); renderChatMessages();
 }
 
@@ -3445,6 +3575,105 @@ if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, !navigator.onL
 kcFetchWeather(false);
 window.addEventListener('online', () => { kcFetchWeather(false); });
 window.addEventListener('offline', () => { if (kcCache && kcCache.data) kcApplyLiveWeatherData(kcCache.data, true); else { kcSetStatus('error', 'Offline'); kcSyncWeatherUI(); } });
+
+/* ====== UI MOTION v1.6 (adaptasi vanilla, tanpa library React) ====== */
+const KC_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* React Bits: split text judul brand */
+(function kcSplitBrand() {
+  const h = document.querySelector('.brand h1'); if (!h || KC_REDUCED) return;
+  const txt = h.textContent; h.setAttribute('aria-label', txt); h.textContent = '';
+  [...txt].forEach((ch, i) => {
+    const sp = document.createElement('span');
+    sp.className = 'kc-letter'; sp.style.setProperty('--i', i);
+    sp.textContent = ch === ' ' ? '\u00A0' : ch; h.appendChild(sp);
+  });
+})();
+/* Motion: kartu masuk berurutan saat ganti tab */
+function kcAnimateView(tab) {
+  if (KC_REDUCED) return;
+  const v = document.getElementById('view-' + tab); if (!v) return;
+  v.querySelectorAll(':scope > .card, :scope > .alert, :scope > div > .card').forEach((el, i) => el.style.setProperty('--kc-i', Math.min(i, 8)));
+  v.classList.remove('kc-enter'); void v.offsetWidth; v.classList.add('kc-enter');
+  setTimeout(() => v.classList.remove('kc-enter'), 1100);
+  kcCountUp(v);
+}
+/* NumberFlow: angka statistik bergulir naik */
+function kcCountUp(root) {
+  if (KC_REDUCED || !root) return;
+  root.querySelectorAll('.stat b, .wx-temp').forEach(el => {
+    const raw = el.textContent.trim();
+    const m = raw.match(/^([^0-9-]*)(-?[\d.]+(?:,\d+)?)(.*)$/s);
+    if (!m) return;
+    const numStr = m[2].replace(/\./g, '').replace(',', '.');
+    const target = parseFloat(numStr);
+    if (!isFinite(target) || target === 0 || Math.abs(target) > 1e9) return;
+    const dec = (m[2].split(',')[1] || '').length;
+    const fmt = n => n.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const t0 = performance.now(), dur = 750;
+    (function tick(now) {
+      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(2, -10 * t);
+      el.textContent = m[1] + fmt(target * e) + m[3];
+      if (t < 1) requestAnimationFrame(tick); else el.textContent = raw;
+    })(t0);
+  });
+}
+/* React Bits: spotlight mengikuti sentuhan/kursor di kartu */
+document.addEventListener('pointermove', e => {
+  const card = e.target.closest && e.target.closest('.card'); if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+  card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+}, { passive: true });
+/* Magic UI: tombol salin berubah jadi centang */
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('button'); if (!btn) return;
+  if (!/Salin/.test(btn.textContent) || btn.dataset.kcMorph) return;
+  const old = btn.innerHTML; btn.dataset.kcMorph = '1';
+  setTimeout(() => {
+    btn.innerHTML = '✓ Tersalin'; btn.classList.add('kc-copied');
+    setTimeout(() => { btn.innerHTML = old; btn.classList.remove('kc-copied'); delete btn.dataset.kcMorph; }, 1600);
+  }, 60);
+});
+/* dnd kit: geser urutan agenda SOP pakai pegangan ⠿ (sentuh & mouse) */
+document.addEventListener('pointerdown', e => {
+  const handle = e.target.closest && e.target.closest('.kc-drag-handle'); if (!handle) return;
+  const item = handle.closest('.kc-drag-item'); if (!item) return;
+  e.preventDefault();
+  const list = item.parentElement;
+  let startY = e.clientY, offset = 0, moved = false;
+  item.classList.add('kc-dragging');
+  try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+  function onMove(ev) {
+    const dy = ev.clientY - startY;
+    if (Math.abs(dy) > 4) moved = true;
+    item.style.transform = `translateY(${dy - offset}px) scale(1.015)`;
+    const sibs = [...list.querySelectorAll('.kc-drag-item')];
+    const idx = sibs.indexOf(item);
+    const h = item.offsetHeight + 8;
+    if (dy - offset > h * 0.55 && idx < sibs.length - 1) {
+      list.insertBefore(sibs[idx + 1], item); offset += h;
+      item.style.transform = `translateY(${dy - offset}px) scale(1.015)`;
+    } else if (dy - offset < -h * 0.55 && idx > 0) {
+      list.insertBefore(item, sibs[idx - 1]); offset -= h;
+      item.style.transform = `translateY(${dy - offset}px) scale(1.015)`;
+    }
+  }
+  function onUp() {
+    handle.removeEventListener('pointermove', onMove);
+    handle.removeEventListener('pointerup', onUp);
+    handle.removeEventListener('pointercancel', onUp);
+    item.classList.remove('kc-dragging'); item.style.transform = '';
+    if (!moved) return;
+    const order = [...list.querySelectorAll('.kc-drag-item')].map(el => el.dataset.taskId);
+    const ph = kcCurrentPhase();
+    ph.tasks.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    saveDB(); renderSOP(); showToast('Urutan agenda disimpan');
+  }
+  handle.addEventListener('pointermove', onMove);
+  handle.addEventListener('pointerup', onUp);
+  handle.addEventListener('pointercancel', onUp);
+});
+kcAnimateView(ui.tab);
 </script>
 </body>
 </html>
