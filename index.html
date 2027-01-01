@@ -2096,7 +2096,7 @@ function renderHome() {
 /* ====== PENGINGAT JADWAL SOP ====== */
 function kcDueTasks() {
   const due = [];
-  db.plots.forEach(pl => {
+  [activePlot()].forEach(pl => {
     const hst = diffDays(pl.startDate);
     db.sopPhases.forEach(ph => ph.tasks.forEach(t => {
       if (!db.sopLogs[pl.id + '_' + t.id] && t.hst <= hst) due.push({ plot: pl, task: t, phaseName: ph.name, hst, late: hst - t.hst });
