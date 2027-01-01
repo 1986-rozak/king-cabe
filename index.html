@@ -536,9 +536,9 @@
 
     <div class="sep"></div>
     <div class="card-title" style="margin-top:6px"><span>✨ Full AI (Gemini API Online)</span></div>
-    <div class="alert" style="margin-bottom:8px;font-size:11.5px">Mode Full AI selalu menjawab langsung lewat Gemini API tanpa fallback menu offline. Butuh koneksi internet aktif.</div>
+    <div class="alert" style="margin-bottom:8px;font-size:11.5px">Mode Full AI menjawab langsung lewat Gemini API. Butuh koneksi internet aktif dan API key Gemini milik sendiri — buat gratis di Google AI Studio, lalu tempel di bawah. Key hanya tersimpan di HP ini.</div>
     <div style="margin-bottom:8px">
-      <label class="fld">Gemini API Key (tersimpan lokal &amp; sudah terpasang bawaan)</label>
+      <label class="fld">Gemini API Key (isi sendiri, tersimpan lokal di HP ini)</label>
       <div class="row">
         <input type="password" id="set-ai-key" placeholder="Tempel API key Gemini..." style="flex:1">
         <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVis()">👁️</button>
@@ -556,7 +556,6 @@
       <button class="btn btn-outline btn-sm" onclick="detectAvailableModels()">🔍 Cek Model</button>
     </div>
     <div class="grid-2" style="margin-bottom:6px">
-      <button class="btn btn-outline btn-sm" onclick="restoreEmbeddedKey()">↩️ Pakai Key Bawaan</button>
       <button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="clearApiKey()">Hapus Key</button>
     </div>
     <div id="ai-test-result" class="muted" style="margin-bottom:8px;word-break:break-word"></div>
@@ -873,8 +872,6 @@
 <script>
 const DB_KEY = 'king_cabe_v1';
 const AI_KEY_STORAGE = 'king_cabe_gemini_key';
-const AI_KEY_SYNC_FLAG = 'king_cabe_key_sync_v14';
-const EMBEDDED_AI_KEY = 'AQ.Ab8RN6KelVcuR9u4ArpacK7wcAODe0OtVXXAKOymVAue1Cp_9Q';
 const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
 const AI_TIMEOUT_MS = 60000;
 const PHOTO_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#2A3D32"/><text x="60" y="64" font-size="13" text-anchor="middle" fill="#D1DDD5" font-family="sans-serif">Foto</text></svg>');
@@ -1605,22 +1602,12 @@ const fmtNum = (n, d = 1) => Number(n || 0).toLocaleString('id-ID', { maximumFra
 const fmtSize = kb => kb >= 1024 ? fmtNum(kb / 1024, 2) + ' MB' : fmtNum(kb, 0) + ' KB';
 const uid = p => p + '_' + Math.random().toString(36).slice(2, 8);
 
-/* Sinkronisasi API key bawaan sekali saat upgrade ke v1.4 */
-(function syncEmbeddedKey() {
-  try {
-    if (localStorage.getItem(AI_KEY_SYNC_FLAG) !== 'done') {
-      if (EMBEDDED_AI_KEY) localStorage.setItem(AI_KEY_STORAGE, EMBEDDED_AI_KEY);
-      localStorage.setItem(AI_KEY_SYNC_FLAG, 'done');
-    }
-  } catch (e) {}
-})();
-
 const getAiKey = () => {
   try {
     const val = localStorage.getItem(AI_KEY_STORAGE);
     if (val === '__CLEARED__') return '';
-    return (val || EMBEDDED_AI_KEY || '').trim();
-  } catch (e) { return (EMBEDDED_AI_KEY || '').trim(); }
+    return (val || '').trim();
+  } catch (e) { return ''; }
 };
 const setAiKey = k => {
   try {
@@ -2995,14 +2982,6 @@ function saveAISettings() {
   db.settings.aiModel = document.getElementById('set-ai-model').value.trim() || DEFAULT_AI_MODEL;
   setAiKey(document.getElementById('set-ai-key').value);
   saveDB(); updateChatModeIndicator(); showToast('Setelan Full AI disimpan');
-}
-function restoreEmbeddedKey() {
-  if (!EMBEDDED_AI_KEY) return showToast('Tidak ada key bawaan');
-  setAiKey(EMBEDDED_AI_KEY);
-  document.getElementById('set-ai-key').value = EMBEDDED_AI_KEY;
-  updateChatModeIndicator();
-  document.getElementById('ai-test-result').textContent = 'Key bawaan dipasang kembali. Klik Tes AI untuk memeriksa.';
-  showToast('Key bawaan dipulihkan');
 }
 function clearApiKey() {
   if (!confirm('Hapus API key dari HP ini?')) return;
