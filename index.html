@@ -760,6 +760,27 @@
   </div>
 </div>
 
+<!-- MODAL: EDIT SOP -->
+<div class="modal" id="modal-sop" onclick="if(event.target===this)closeModal('modal-sop')">
+  <div class="sheet">
+    <div class="card-title"><span id="kc-sop-modal-title">Agenda SOP</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-sop')">Tutup</button></div>
+    <div id="kc-sop-form-agenda">
+      <div style="margin-bottom:8px"><label class="fld">Judul Agenda</label><input id="kc-sop-title" placeholder="Contoh: Kocor 1 - Adaptasi & pacu akar"></div>
+      <div style="margin-bottom:8px"><label class="fld">HST (boleh negatif sebelum tanam)</label><input id="kc-sop-hst" type="number" step="1"></div>
+      <div style="margin-bottom:10px"><label class="fld">Detail / Catatan</label><textarea id="kc-sop-detail" rows="3" placeholder="Contoh: NPK seimbang dosis ringan + asam humat"></textarea></div>
+    </div>
+    <div id="kc-sop-form-fase" style="display:none">
+      <div style="margin-bottom:8px"><label class="fld">Nama Fase</label><input id="kc-phase-name"></div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div><label class="fld">HST Mulai</label><input id="kc-phase-min" type="number" step="1"></div>
+        <div><label class="fld">HST Akhir</label><input id="kc-phase-max" type="number" step="1"></div>
+      </div>
+      <div style="margin-bottom:10px"><label class="fld">Fokus Unsur Hara</label><input id="kc-phase-hara"></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="kcSaveSopModal()">💾 Simpan</button>
+  </div>
+</div>
+
 <!-- MODAL: TAMBAH PRODUK -->
 <div class="modal" id="modal-product" onclick="if(event.target===this)closeModal('modal-product')">
   <div class="sheet">
@@ -2217,40 +2238,63 @@ function renderSOP() {
 }
 /* ====== SOP EDIT MANUAL + UNGGAH FILE ====== */
 function kcCurrentPhase() { return db.sopPhases.find(x => x.id === ui.sopPhase) || db.sopPhases[0]; }
-function kcAddSopTask() {
+let kcSopEdit = { mode: 'add', tid: null };
+function kcOpenSopModal(mode, tid) {
+  kcSopEdit = { mode, tid: tid || null };
   const ph = kcCurrentPhase();
-  const title = prompt('Judul agenda baru (fase ' + ph.name + '):'); if (!title) return;
-  const hst = parseInt(prompt('HST agenda (angka, boleh negatif sebelum tanam):', ph.hstMin), 10);
-  if (isNaN(hst)) return showToast('HST harus angka');
-  const detail = prompt('Detail / catatan agenda:', '') || '';
-  ph.tasks.push({ id: uid('t'), hst, title: title.trim(), detail: detail.trim() });
-  ph.tasks.sort((a, b) => a.hst - b.hst);
-  saveDB(); renderSOP(); showToast('Agenda ditambahkan');
+  const isPhase = mode === 'phase';
+  document.getElementById('kc-sop-form-agenda').style.display = isPhase ? 'none' : '';
+  document.getElementById('kc-sop-form-fase').style.display = isPhase ? '' : 'none';
+  document.getElementById('kc-sop-modal-title').textContent = isPhase ? '✏️ Edit Fase ' + ph.name : (mode === 'edit' ? '✏️ Edit Agenda' : '➕ Tambah Agenda (' + ph.name + ')');
+  if (isPhase) {
+    document.getElementById('kc-phase-name').value = ph.name;
+    document.getElementById('kc-phase-min').value = ph.hstMin;
+    document.getElementById('kc-phase-max').value = ph.hstMax;
+    document.getElementById('kc-phase-hara').value = ph.hara || '';
+  } else {
+    const t = mode === 'edit' ? ph.tasks.find(x => x.id === tid) : null;
+    document.getElementById('kc-sop-title').value = t ? t.title : '';
+    document.getElementById('kc-sop-hst').value = t ? t.hst : ph.hstMin;
+    document.getElementById('kc-sop-detail').value = t ? (t.detail || '') : '';
+  }
+  openModal('modal-sop');
 }
-function kcEditSopTask(tid) {
-  const ph = kcCurrentPhase(), t = ph.tasks.find(x => x.id === tid); if (!t) return;
-  const title = prompt('Judul agenda:', t.title); if (title === null) return;
-  const hst = parseInt(prompt('HST agenda:', t.hst), 10); if (isNaN(hst)) return showToast('HST harus angka');
-  const detail = prompt('Detail / catatan:', t.detail || ''); if (detail === null) return;
-  t.title = title.trim() || t.title; t.hst = hst; t.detail = detail.trim();
+function kcAddSopTask() { kcOpenSopModal('add'); }
+function kcEditSopTask(tid) { kcOpenSopModal('edit', tid); }
+function kcEditPhase() { kcOpenSopModal('phase'); }
+function kcSaveSopModal() {
+  const ph = kcCurrentPhase();
+  if (kcSopEdit.mode === 'phase') {
+    const name = document.getElementById('kc-phase-name').value.trim();
+    const hstMin = parseInt(document.getElementById('kc-phase-min').value, 10);
+    const hstMax = parseInt(document.getElementById('kc-phase-max').value, 10);
+    if (!name) return showToast('Nama fase wajib diisi');
+    if (isNaN(hstMin) || isNaN(hstMax)) return showToast('HST fase harus angka');
+    ph.name = name; ph.hstMin = hstMin; ph.hstMax = hstMax;
+    ph.hara = document.getElementById('kc-phase-hara').value.trim();
+    saveDB(); closeModal('modal-sop'); renderSOP(); showToast('Fase diperbarui');
+    return;
+  }
+  const title = document.getElementById('kc-sop-title').value.trim();
+  const hst = parseInt(document.getElementById('kc-sop-hst').value, 10);
+  const detail = document.getElementById('kc-sop-detail').value.trim();
+  if (!title) return showToast('Judul agenda wajib diisi');
+  if (isNaN(hst)) return showToast('HST harus angka');
+  if (kcSopEdit.mode === 'edit') {
+    const t = ph.tasks.find(x => x.id === kcSopEdit.tid); if (!t) return;
+    t.title = title; t.hst = hst; t.detail = detail;
+  } else {
+    ph.tasks.push({ id: uid('t'), hst, title, detail });
+  }
   ph.tasks.sort((a, b) => a.hst - b.hst);
-  saveDB(); renderSOP(); showToast('Agenda diperbarui');
+  saveDB(); closeModal('modal-sop'); renderSOP();
+  showToast(kcSopEdit.mode === 'edit' ? 'Agenda diperbarui' : 'Agenda ditambahkan');
 }
 function kcDeleteSopTask(tid) {
   const ph = kcCurrentPhase(), t = ph.tasks.find(x => x.id === tid); if (!t) return;
   if (!confirm('Hapus agenda "' + t.title + '"?')) return;
   ph.tasks = ph.tasks.filter(x => x.id !== tid);
   saveDB(); renderSOP(); showToast('Agenda dihapus');
-}
-function kcEditPhase() {
-  const ph = kcCurrentPhase();
-  const name = prompt('Nama fase:', ph.name); if (name === null) return;
-  const hstMin = parseInt(prompt('HST mulai fase:', ph.hstMin), 10);
-  const hstMax = parseInt(prompt('HST akhir fase:', ph.hstMax), 10);
-  if (isNaN(hstMin) || isNaN(hstMax)) return showToast('HST fase harus angka');
-  const hara = prompt('Fokus unsur hara:', ph.hara || ''); if (hara === null) return;
-  ph.name = name.trim() || ph.name; ph.hstMin = hstMin; ph.hstMax = hstMax; ph.hara = hara.trim();
-  saveDB(); renderSOP(); showToast('Fase diperbarui');
 }
 async function kcImportSopFile(input) {
   const f = input.files[0]; input.value = ''; if (!f) return;
