@@ -2193,6 +2193,13 @@ function renderSOP() {
     <div class="card">
       <div class="card-title"><span>SOP &amp; Fase Tanam</span><span class="badge">${hst >= 0 ? hst + ' HST' : hst + ' HBT'}</span></div>
       <div class="chips">${db.sopPhases.map(p => `<button class="chip ${p.id === ph.id ? 'active' : ''}" onclick="setSopPhase('${p.id}')">${esc(p.name)}</button>`).join('')}</div>
+      <div class="grid-3" style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="kcAddSopTask()">➕ Tambah Agenda</button>
+        <button class="btn btn-soft btn-sm" onclick="kcEditPhase()">✏️ Edit Fase</button>
+        <label class="btn btn-gold btn-sm" style="text-align:center;cursor:pointer">📂 Unggah SOP<input type="file" accept=".docx,.xlsx,.xls,.csv,.txt" style="display:none" onchange="kcImportSopFile(this)"></label>
+      </div>
+      <div class="muted" style="margin-top:6px">Unggah file Word/Excel/CSV/TXT berisi SOP: tiap baris agenda format <b>HST | Judul | Detail</b> (contoh: 7 | Kocor 1 | NPK ringan). Baris tanpa HST masuk fase aktif.</div>
+      <div id="kc-sop-import-result" class="muted" style="margin-top:4px"></div>
     </div>
     <div class="card">
       <div class="card-title"><span>${esc(ph.name)} (${ph.hstMin} s.d. ${ph.hstMax} HST)</span><span class="badge gold">${pct}% Selesai</span></div>
@@ -2202,9 +2209,116 @@ function renderSOP() {
         const logDate = db.sopLogs[pl.id + '_' + t.id];
         return `<div class="item"><label class="check-row"><input type="checkbox" ${logDate ? 'checked' : ''} onchange="toggleSopTask('${t.id}')">
           <div style="flex:1"><div class="row" style="justify-content:space-between;align-items:flex-start"><b class="${logDate ? 'done-txt' : ''}">${esc(t.title)}</b><span class="badge ${t.hst <= hst && !logDate ? 'red' : ''}">${t.hst} HST</span></div>
-          <div class="muted">${esc(t.detail)}</div>${logDate ? `<div style="font-size:11px;color:var(--green-2);font-weight:600;margin-top:3px">✔ Dikerjakan pada ${esc(logDate)}</div>` : ''}</div></label></div>`;
+          <div class="muted">${esc(t.detail)}</div>${logDate ? `<div style="font-size:11px;color:var(--green-2);font-weight:600;margin-top:3px">✔ Dikerjakan pada ${esc(logDate)}</div>` : ''}
+          <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn btn-outline btn-xs" onclick="kcEditSopTask('${t.id}')">✏️ Edit</button><button type="button" class="btn btn-outline btn-xs" style="color:var(--red)" onclick="kcDeleteSopTask('${t.id}')">🗑️ Hapus</button></div>
+          </div></label></div>`;
       }).join('')}</div>
     </div>`;
+}
+/* ====== SOP EDIT MANUAL + UNGGAH FILE ====== */
+function kcCurrentPhase() { return db.sopPhases.find(x => x.id === ui.sopPhase) || db.sopPhases[0]; }
+function kcAddSopTask() {
+  const ph = kcCurrentPhase();
+  const title = prompt('Judul agenda baru (fase ' + ph.name + '):'); if (!title) return;
+  const hst = parseInt(prompt('HST agenda (angka, boleh negatif sebelum tanam):', ph.hstMin), 10);
+  if (isNaN(hst)) return showToast('HST harus angka');
+  const detail = prompt('Detail / catatan agenda:', '') || '';
+  ph.tasks.push({ id: uid('t'), hst, title: title.trim(), detail: detail.trim() });
+  ph.tasks.sort((a, b) => a.hst - b.hst);
+  saveDB(); renderSOP(); showToast('Agenda ditambahkan');
+}
+function kcEditSopTask(tid) {
+  const ph = kcCurrentPhase(), t = ph.tasks.find(x => x.id === tid); if (!t) return;
+  const title = prompt('Judul agenda:', t.title); if (title === null) return;
+  const hst = parseInt(prompt('HST agenda:', t.hst), 10); if (isNaN(hst)) return showToast('HST harus angka');
+  const detail = prompt('Detail / catatan:', t.detail || ''); if (detail === null) return;
+  t.title = title.trim() || t.title; t.hst = hst; t.detail = detail.trim();
+  ph.tasks.sort((a, b) => a.hst - b.hst);
+  saveDB(); renderSOP(); showToast('Agenda diperbarui');
+}
+function kcDeleteSopTask(tid) {
+  const ph = kcCurrentPhase(), t = ph.tasks.find(x => x.id === tid); if (!t) return;
+  if (!confirm('Hapus agenda "' + t.title + '"?')) return;
+  ph.tasks = ph.tasks.filter(x => x.id !== tid);
+  saveDB(); renderSOP(); showToast('Agenda dihapus');
+}
+function kcEditPhase() {
+  const ph = kcCurrentPhase();
+  const name = prompt('Nama fase:', ph.name); if (name === null) return;
+  const hstMin = parseInt(prompt('HST mulai fase:', ph.hstMin), 10);
+  const hstMax = parseInt(prompt('HST akhir fase:', ph.hstMax), 10);
+  if (isNaN(hstMin) || isNaN(hstMax)) return showToast('HST fase harus angka');
+  const hara = prompt('Fokus unsur hara:', ph.hara || ''); if (hara === null) return;
+  ph.name = name.trim() || ph.name; ph.hstMin = hstMin; ph.hstMax = hstMax; ph.hara = hara.trim();
+  saveDB(); renderSOP(); showToast('Fase diperbarui');
+}
+async function kcImportSopFile(input) {
+  const f = input.files[0]; input.value = ''; if (!f) return;
+  const el = document.getElementById('kc-sop-import-result');
+  if (el) el.textContent = 'Membaca ' + f.name + '...';
+  try {
+    let text = '';
+    const lower = f.name.toLowerCase();
+    if (lower.endsWith('.docx') || lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+      text = await kcExtractOfficeText(f);
+    } else {
+      text = await f.text();
+    }
+    const added = kcParseSopText(text);
+    saveDB(); renderSOP();
+    const msg = added ? `Berhasil: ${added} agenda SOP ditambahkan dari ${f.name}.` : 'Tidak ada agenda terbaca. Pakai format per baris: HST | Judul | Detail';
+    showToast(msg);
+    const el2 = document.getElementById('kc-sop-import-result'); if (el2) el2.textContent = msg;
+  } catch (e) {
+    if (el) el.textContent = 'Gagal membaca file: ' + (e.message || e);
+  }
+}
+function kcParseSopText(text) {
+  const ph = kcCurrentPhase(); let added = 0;
+  text.split(/\r?\n/).forEach(line => {
+    const raw = line.replace(/\t/g, '|').trim(); if (!raw) return;
+    const parts = raw.split('|').map(x => x.trim()).filter(Boolean);
+    if (!parts.length) return;
+    let hst = null, title = '', detail = '';
+    const m = parts[0].match(/^(-?\d+)\s*(hst)?$/i);
+    if (m && parts.length > 1) { hst = parseInt(m[1], 10); title = parts[1]; detail = parts.slice(2).join(' | '); }
+    else {
+      const m2 = raw.match(/^(-?\d+)\s*HST\s*[:\-]\s*(.+)$/i);
+      if (m2) { hst = parseInt(m2[1], 10); title = m2[2]; }
+      else if (parts.length > 1) { title = parts[0]; detail = parts.slice(1).join(' | '); }
+      else return;
+    }
+    if (!title || /^(hst|judul|agenda|detail|no)$/i.test(title)) return;
+    const target = hst === null ? ph : (db.sopPhases.find(p => hst >= p.hstMin && hst <= p.hstMax) || ph);
+    target.tasks.push({ id: uid('t'), hst: hst === null ? ph.hstMin : hst, title, detail });
+    target.tasks.sort((a, b) => a.hst - b.hst);
+    added++;
+  });
+  return added;
+}
+async function kcExtractOfficeText(file) {
+  if (!window.JSZip) {
+    await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('butuh internet untuk membaca Word/Excel')); document.head.appendChild(sc); });
+  }
+  const zip = await JSZip.loadAsync(file);
+  const lower = file.name.toLowerCase();
+  const xmlToText = xml => xml.replace(/<\/(w:p|row)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ');
+  if (lower.endsWith('.docx')) {
+    const doc = zip.file('word/document.xml'); if (!doc) throw new Error('file Word tidak valid');
+    return xmlToText(await doc.async('string'));
+  }
+  let shared = [];
+  const ss = zip.file('xl/sharedStrings.xml');
+  if (ss) shared = (await ss.async('string')).split(/<si>/).slice(1).map(x => x.replace(/<[^>]+>/g, ''));
+  const sheetName = Object.keys(zip.files).find(n => /^xl\/worksheets\/sheet1\.xml$/.test(n)) || Object.keys(zip.files).find(n => n.startsWith('xl/worksheets/'));
+  if (!sheetName) throw new Error('sheet Excel tidak ditemukan');
+  const xml = await zip.file(sheetName).async('string');
+  return xml.split(/<row[^>]*>/).slice(1).map(row => {
+    return row.split(/<c[^>]*>/).slice(1).map(c => {
+      const isStr = /t="s"/.test(c), v = (c.match(/<v>([^<]*)<\/v>/) || [])[1] || (c.match(/<t[^>]*>([^<]*)<\/t>/) || [])[1] || '';
+      return isStr ? (shared[parseInt(v, 10)] || '') : v;
+    }).join(' | ');
+  }).join('\n');
 }
 function setSopPhase(id) { ui.sopPhase = id; renderSOP(); }
 function toggleSopTask(tid) {
