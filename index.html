@@ -2037,6 +2037,19 @@ function renderHome() {
       </div>
     </div>
     <div class="card">
+      <div class="card-title"><span>🌶️ Ringkasan Hari Ini</span><span class="badge ${navigator.onLine === false ? 'red' : 'gold'}" id="kc-online-badge">${navigator.onLine === false ? 'Offline — data terakhir' : 'Online'}</span></div>
+      <div class="grid-3">
+        <div class="stat"><label>Cuaca</label><b>${esc(w)}</b></div>
+        <div class="stat ${kcDueTasks().length ? 'red' : 'green'}"><label>Jatuh Tempo</label><b>${kcDueTasks().length} agenda</b></div>
+        <div class="stat gold"><label>Kasus Dipantau</label><b>${activeCases}</b></div>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="kcDiagnosePhoto()">📸 Diagnosa Foto Gejala</button>
+        <button class="btn btn-gold btn-sm" onclick="kcCheckPrice()">💹 Cek Harga Cabai</button>
+      </div>
+      <div id="kc-price-result" class="muted" style="margin-top:8px">${kcPriceHtml()}</div>
+    </div>
+    <div class="card">
       <div class="card-title"><span>🗓️ Kalender Tanam (${esc(pl.name)})</span><span class="badge gold">${hst >= 0 ? hst + ' HST' : hst + ' HBT'}</span></div>
       ${kcCalendarHtml(pl, hst)}
     </div>
@@ -2115,6 +2128,41 @@ function kcCalendarHtml(pl, hst) {
     <div>${legend}</div>
     <div class="muted" style="margin-top:6px">Pindah tanam: ${fmtDate(pl.startDate)} • Panen raya mulai ±${fmtDate(addDays(pl.startDate, 66))} (66 HST)${next ? ` • Agenda berikut: <b>${esc(next.title)}</b> pada ${next.hst} HST (${fmtDate(addDays(pl.startDate, next.hst))})` : ''}</div>`;
 }
+/* ====== DIAGNOSA FOTO 1 KETUK + HARGA PASAR ====== */
+function kcDiagnosePhoto() {
+  openChatModal();
+  setTimeout(() => {
+    const inp = document.getElementById('chat-input');
+    if (inp) inp.value = 'Diagnosa foto gejala cabai ini: sebutkan dugaan hama/penyakit paling mungkin, ciri pembedanya, bahan aktif yang disarankan beserta rotasi IRAC/FRAC, dosis aman, dan langkah pencegahan. Saya lampirkan fotonya sekarang.';
+    const file = document.querySelector('#modal-chat input[type=file], input[type=file][accept*="image"]');
+    if (file) file.click();
+    showToast('Lampirkan foto gejala, lalu kirim');
+  }, 120);
+}
+const KC_PRICE_KEY = 'kingcabe_price_cache_v1';
+function kcPriceHtml() {
+  try {
+    const c = JSON.parse(localStorage.getItem(KC_PRICE_KEY) || 'null');
+    if (!c) return 'Harga cabai pasar belum dicek. Ketuk Cek Harga Cabai (butuh internet + API key Gemini).';
+    return `Harga terakhir (${esc(c.date)}): <b>${esc(c.text)}</b>`;
+  } catch (e) { return ''; }
+}
+async function kcCheckPrice() {
+  const el = document.getElementById('kc-price-result');
+  if (navigator.onLine === false) { if (el) el.textContent = 'Offline — harga terakhir ditampilkan di atas bila ada.'; return; }
+  if (el) el.textContent = 'Mengecek harga cabai pasar...';
+  try {
+    const res = await callGeminiAPI('Berapa kisaran harga cabai rawit merah dan cabai merah besar per kg di pasar Indonesia hari ini? Jawab singkat 2-3 baris dengan tanggal, sumber perkiraan, dan catatan harga bisa beda tiap daerah. Jangan mengarang angka pasti bila tidak yakin, beri kisaran.', null);
+    const text = (res.text || '').replace(/\s+/g, ' ').slice(0, 400);
+    localStorage.setItem(KC_PRICE_KEY, JSON.stringify({ date: todayISO(), text }));
+    if (el) el.innerHTML = kcPriceHtml();
+  } catch (e) {
+    if (el) el.textContent = 'Gagal cek harga: ' + (e.message || e) + ' — pastikan API key Gemini terisi.';
+  }
+}
+/* ====== MODE OFFLINE: badge + dengar perubahan koneksi ====== */
+window.addEventListener('offline', () => { const b = document.getElementById('kc-online-badge'); if (b) { b.textContent = 'Offline — data terakhir'; } showToast('Offline — memakai data cuaca & jadwal terakhir'); });
+window.addEventListener('online', () => { const b = document.getElementById('kc-online-badge'); if (b) { b.textContent = 'Online'; } try { kcFetchWeather(false); } catch (e) {} });
 function jumpToPhotoLog(openForm) { ui.docSubTab = 'photo'; setTab('doc'); if (openForm) setTimeout(() => openPhotoForm(), 60); }
 function setWeather(w) { kcSettings.manualWeather = true; kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings); db.settings.weather = w; saveDB(); renderHome(); showToast('Cuaca manual: ' + w); }
 function switchPlot(id) { db.settings.activePlotId = id; ui.calcPop = activePlot().population; ui.sopPhase = null; saveDB(); renderAll(); }
