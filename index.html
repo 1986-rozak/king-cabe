@@ -2037,6 +2037,10 @@ function renderHome() {
       </div>
     </div>
     <div class="card">
+      <div class="card-title"><span>🗓️ Kalender Tanam (${esc(pl.name)})</span><span class="badge gold">${hst >= 0 ? hst + ' HST' : hst + ' HBT'}</span></div>
+      ${kcCalendarHtml(pl, hst)}
+    </div>
+    <div class="card">
       <div class="card-title"><span>🔔 Pengingat Jadwal</span><button class="btn btn-soft btn-sm" onclick="kcEnableReminders()">Aktifkan Notifikasi</button></div>
       <div id="kc-reminder-list">${kcReminderListHtml()}</div>
       <div class="muted" style="margin-top:6px">Pengingat muncul untuk agenda SOP yang jatuh tempo hari ini / terlambat di semua blok. Notifikasi tampil saat aplikasi dibuka; izinkan notifikasi di browser agar muncul sebagai pemberitahuan HP.</div>
@@ -2094,6 +2098,22 @@ function kcNotifyDue(force) {
     : `${due.length} agenda jatuh tempo. Terdekat: ${top.plot.name} — ${top.task.title}`;
   try { new Notification('🌶️ King Cabe — Pengingat Jadwal', { body, icon: 'icon.svg' }); } catch (e) {}
   if (force) showToast('Notifikasi pengingat dikirim');
+}
+/* ====== KALENDER TANAM VISUAL ====== */
+function kcCalendarHtml(pl, hst) {
+  const phases = db.sopPhases.slice().sort((a, b) => a.hstMin - b.hstMin);
+  const min = Math.min(...phases.map(p => p.hstMin)), max = Math.max(...phases.map(p => p.hstMax));
+  const pct = v => Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+  const colors = ['#8d6e63', '#aed581', '#66bb6a', '#ffb74d', '#e53935', '#26a69a'];
+  const bar = phases.map((p, i) => `<div title="${esc(p.name)} ${p.hstMin}–${p.hstMax} HST" style="position:absolute;left:${pct(p.hstMin)}%;width:${Math.max(2, pct(p.hstMax) - pct(p.hstMin))}%;top:0;height:100%;background:${colors[i % colors.length]};opacity:${hst >= p.hstMin && hst <= p.hstMax ? 1 : 0.45};border-radius:4px"></div>`).join('');
+  const marker = `<div style="position:absolute;left:${pct(hst)}%;top:-4px;width:3px;height:26px;background:var(--red,#e53935);border-radius:2px"></div><div style="position:absolute;left:${pct(hst)}%;top:24px;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--red,#e53935);white-space:nowrap">Hari ini</div>`;
+  const legend = phases.map((p, i) => `<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-size:11px"><span style="width:10px;height:10px;border-radius:3px;background:${colors[i % colors.length]};display:inline-block"></span>${esc(p.name)} ${p.hstMin}–${p.hstMax}</span>`).join('');
+  const next = phases.flatMap(p => p.tasks.map(t => ({ ...t, phaseName: p.name }))).filter(t => !db.sopLogs[pl.id + '_' + t.id] && t.hst > hst).sort((a, b) => a.hst - b.hst)[0];
+  const fmtDate = iso => { try { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; } };
+  const addDays = (iso, d) => { const dt = new Date(iso + 'T00:00:00'); dt.setDate(dt.getDate() + d); return dt.toISOString().slice(0, 10); };
+  return `<div style="position:relative;height:18px;background:var(--border,#e0e0e0);border-radius:6px;margin:14px 0 20px">${bar}${marker}</div>
+    <div>${legend}</div>
+    <div class="muted" style="margin-top:6px">Pindah tanam: ${fmtDate(pl.startDate)} • Panen raya mulai ±${fmtDate(addDays(pl.startDate, 66))} (66 HST)${next ? ` • Agenda berikut: <b>${esc(next.title)}</b> pada ${next.hst} HST (${fmtDate(addDays(pl.startDate, next.hst))})` : ''}</div>`;
 }
 function jumpToPhotoLog(openForm) { ui.docSubTab = 'photo'; setTab('doc'); if (openForm) setTimeout(() => openPhotoForm(), 60); }
 function setWeather(w) { kcSettings.manualWeather = true; kcSaveJson(KC_WX_SETTINGS_KEY, kcSettings); db.settings.weather = w; saveDB(); renderHome(); showToast('Cuaca manual: ' + w); }
