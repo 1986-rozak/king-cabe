@@ -1,4 +1,4 @@
-const CACHE_NAME = 'king-cabe-v1.9';
+const CACHE_NAME = 'king-cabe-v2.0';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', ev => {

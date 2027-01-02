@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.8 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
+<title>King cabe v1.9 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -558,12 +558,13 @@
     <div class="brand-logo">🌶️</div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.8 • Full AI + Cuaca</small>
+      <small>v1.9 • Full AI + Cuaca</small>
     </div>
   </div>
   <div class="top-actions">
     <span id="net-badge" class="net-pill">Online</span>
     <button class="icon-btn" id="btn-theme-quick" onclick="quickToggleTheme()" title="Ganti Terang / Gelap">🌙</button>
+    <button class="icon-btn" id="btn-account" onclick="openModal('modal-settings')" title="Akun Google &amp; Sinkron">👤</button>
     <button class="icon-btn" onclick="openModal('modal-settings')" title="Data &amp; Pengaturan">⚙️</button>
   </div>
 </header>
@@ -665,6 +666,17 @@
 <div class="modal" id="modal-settings" onclick="if(event.target===this)closeModal('modal-settings')">
   <div class="sheet">
     <div class="card-title"><span>Data &amp; Pengaturan King cabe</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-settings')">Tutup</button></div>
+
+    <div style="margin-bottom:12px">
+      <label class="fld">☁️ Akun Google &amp; Sinkron Antar Perangkat</label>
+      <div id="kc-account-box" class="desc-box" style="margin-bottom:8px">Memeriksa status login…</div>
+      <div class="grid-2">
+        <button class="btn btn-primary" id="btn-google-login" onclick="kcGoogleLogin()">🔐 Login dengan Google</button>
+        <button class="btn btn-outline" id="btn-google-logout" onclick="kcGoogleLogout()" style="display:none">Keluar</button>
+      </div>
+      <button class="btn btn-soft btn-block" id="btn-sync-now" onclick="kcSyncNow()" style="display:none;margin-top:8px">🔄 Sinkronkan Sekarang</button>
+      <div class="muted" style="margin-top:6px">Login sekali di tiap perangkat, data lahan, SOP, Takar, POC, Dokter, dan Panen mengikuti otomatis. Kunci API Gemini dan foto gejala tetap tersimpan di perangkat ini saja.</div>
+    </div>
 
     <div style="margin-bottom:10px">
       <label class="fld">Tampilan / Mode Layar HP</label>
@@ -2051,8 +2063,8 @@ function loadDB() {
   return createDefaultDB();
 }
 function saveDB() {
-  db.meta.updatedAt = todayISO(); db.meta.version = '1.5.0';
-  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; }
+  db.meta.updatedAt = todayISO(); db.meta.version = '1.9.0'; db.meta.cloudTs = Date.now();
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); if (window.kcCloudSave) window.kcCloudSave(); return true; }
   catch (e) { showToast('Memori browser penuh! Coba Backup JSON lalu hapus foto lama.'); return false; }
 }
 
@@ -3915,6 +3927,150 @@ document.addEventListener('pointerdown', e => {
   handle.addEventListener('pointercancel', onUp);
 });
 kcAnimateView(ui.tab);
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== LOGIN GOOGLE + SINKRON FIREBASE v1.9 ====== */
+(function () {
+  const firebaseConfig = {
+    apiKey: "AIzaSyC-vA3y3W6ZmPym9tAVlGOCljWi6zCn928",
+    authDomain: "king-cabe.firebaseapp.com",
+    projectId: "king-cabe",
+    storageBucket: "king-cabe.firebasestorage.app",
+    messagingSenderId: "364003191444",
+    appId: "1:364003191444:web:b7d68123039b74216fa281"
+  };
+  const clientId = localStorage.getItem('kc_client_id') || (() => {
+    const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('kc_client_id', id); return id;
+  })();
+  let user = null, unsub = null, saveTimer = null, applying = false, lastSync = '';
+
+  function box(html) { const el = document.getElementById('kc-account-box'); if (el) el.innerHTML = html; }
+  function uiState() {
+    const login = document.getElementById('btn-google-login');
+    const logout = document.getElementById('btn-google-logout');
+    const sync = document.getElementById('btn-sync-now');
+    const head = document.getElementById('btn-account');
+    if (user) {
+      if (login) login.style.display = 'none';
+      if (logout) logout.style.display = '';
+      if (sync) sync.style.display = '';
+      if (head) { head.textContent = '☁️'; head.title = 'Terhubung: ' + (user.email || ''); }
+      box(`<b>Terhubung sebagai ${esc(user.displayName || 'Pengguna Google')}</b><br><span class="muted">${esc(user.email || '')}</span><br><span class="muted">Status sinkron: ${esc(lastSync || 'menyiapkan…')}</span>`);
+    } else {
+      if (login) login.style.display = '';
+      if (logout) logout.style.display = 'none';
+      if (sync) sync.style.display = 'none';
+      if (head) { head.textContent = '👤'; head.title = 'Login Google untuk sinkron antar perangkat'; }
+      box('<b>Belum login.</b><br><span class="muted">Data saat ini hanya tersimpan di perangkat ini. Login Google agar data mengikuti saat ganti perangkat.</span>');
+    }
+  }
+  function cleanForCloud(src) {
+    const copy = JSON.parse(JSON.stringify(src));
+    if (Array.isArray(copy.photoLogs)) copy.photoLogs = copy.photoLogs.map(x => {
+      const y = { ...x }; delete y.dataUrl; delete y.thumb; delete y.image; return y;
+    });
+    if (Array.isArray(copy.chatHistory)) copy.chatHistory = copy.chatHistory.map(x => {
+      const y = { ...x }; delete y.dataUrl; delete y.image; return y;
+    });
+    return copy;
+  }
+  function docRef() {
+    return firebase.firestore().collection('users').doc(user.uid).collection('data').doc('main');
+  }
+  async function upload(reason) {
+    if (!user || applying) return;
+    try {
+      const payload = cleanForCloud(db);
+      await docRef().set({ data: payload, cloudTs: payload.meta.cloudTs || Date.now(),
+        clientId, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      lastSync = 'tersimpan di cloud ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      uiState();
+      if (reason === 'manual') showToast('Data tersinkron ke cloud ☁️');
+    } catch (e) {
+      lastSync = 'gagal: ' + (e.message || e);
+      uiState();
+      if (reason === 'manual') showToast('Sinkron gagal: ' + (e.message || e));
+    }
+  }
+  window.kcCloudSave = function () {
+    if (!user || applying) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => upload('auto'), 2500);
+  };
+  window.kcSyncNow = function () { upload('manual'); };
+  function applyRemote(remote) {
+    if (!remote || !remote.data) return false;
+    const remoteTs = remote.cloudTs || (remote.data.meta && remote.data.meta.cloudTs) || 0;
+    const localTs = (db.meta && db.meta.cloudTs) || 0;
+    if (remote.clientId === clientId) return false;
+    if (remoteTs <= localTs) return false;
+    applying = true;
+    const localPhotos = db.photoLogs || [];
+    db = remote.data;
+    if (!Array.isArray(db.photoLogs) || !db.photoLogs.length) db.photoLogs = localPhotos;
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    applyTheme(); renderAll();
+    applying = false;
+    lastSync = 'data terbaru diterima dari perangkat lain ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    uiState();
+    showToast('Data terbaru dari cloud dimuat ☁️');
+    return true;
+  }
+  async function onLogin(u) {
+    user = u; lastSync = 'memeriksa data cloud…'; uiState();
+    try {
+      const snap = await docRef().get();
+      if (snap.exists) {
+        if (!applyRemote(snap.data())) {
+          const remoteTs = snap.data().cloudTs || 0;
+          if (((db.meta && db.meta.cloudTs) || 0) > remoteTs) await upload('auto');
+          else { lastSync = 'sudah sama dengan cloud'; uiState(); }
+        }
+      } else {
+        await upload('auto');
+        showToast('Data perangkat ini tersimpan ke akun Google Bos ☁️');
+      }
+      if (unsub) unsub();
+      unsub = docRef().onSnapshot(s => { if (s.exists) applyRemote(s.data()); },
+        e => { lastSync = 'pantau cloud gagal: ' + (e.message || e); uiState(); });
+    } catch (e) {
+      lastSync = 'gagal membaca cloud: ' + (e.message || e); uiState();
+    }
+  }
+  window.kcGoogleLogin = async function () {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await firebase.auth().signInWithPopup(provider);
+    } catch (e) {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        try { await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return; } catch (e2) {}
+      }
+      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request')
+        showToast('Login gagal: ' + (e.message || e));
+    }
+  };
+  window.kcGoogleLogout = async function () {
+    if (!confirm('Keluar dari akun Google? Data tetap ada di perangkat ini dan di cloud.')) return;
+    if (unsub) { unsub(); unsub = null; }
+    await firebase.auth().signOut();
+    showToast('Sudah keluar dari akun Google');
+  };
+  try {
+    firebase.initializeApp(firebaseConfig);
+    firebase.auth().getRedirectResult().catch(() => {});
+    firebase.auth().onAuthStateChanged(u => {
+      if (u) onLogin(u);
+      else { user = null; if (unsub) { unsub(); unsub = null; } uiState(); }
+    });
+  } catch (e) {
+    box('<b>Firebase belum bisa dimuat.</b><br><span class="muted">' + esc(e.message || String(e)) + '</span>');
+  }
+  uiState();
+})();
 </script>
 </body>
 </html>
