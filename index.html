@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.7 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
+<title>King cabe v1.8 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -542,6 +542,13 @@
   .chip-act.del:hover{background:#fee2e2;color:#b91c1c}
   .ai-out{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;background:var(--surface);
     border:1px solid var(--border);border-radius:12px;padding:13px;margin-top:10px;max-height:520px;overflow:auto}
+
+  .grp-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .grp-table th,.grp-table td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left;vertical-align:top}
+  .grp-table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .grp-code{font-weight:800;color:var(--green-dark,#14532d);white-space:nowrap}
+  .grp-mine{background:var(--green-soft,#e6f4ea)}
+  .desc-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;line-height:1.6;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -551,7 +558,7 @@
     <div class="brand-logo">🌶️</div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.7 • Full AI + Cuaca</small>
+      <small>v1.8 • Full AI + Cuaca</small>
     </div>
   </div>
   <div class="top-actions">
@@ -576,6 +583,16 @@
     <div class="card">
       <div class="card-title"><span>Pilih Pupuk / Pestisida</span><button class="btn btn-soft btn-sm" onclick="openProductForm()">+ Item</button></div>
       <div id="calc-items"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🧬 Tabel Grup IRAC / FRAC</span><span class="badge gold">Rotasi anti-resistensi</span></div>
+      <div class="muted" style="margin-bottom:8px">Jangan memakai grup yang sama berturut-turut. Ganti ke grup lain tiap aplikasi berikutnya agar hama/penyakit tidak kebal. Baris hijau = grup yang ada di katalog Bos.</div>
+      <div class="chips" style="margin-bottom:8px">
+        <button class="chip active" id="grp-all" onclick="kcGroupFilter('all')">Semua</button>
+        <button class="chip" id="grp-irac" onclick="kcGroupFilter('IRAC')">IRAC (Insektisida)</button>
+        <button class="chip" id="grp-frac" onclick="kcGroupFilter('FRAC')">FRAC (Fungisida)</button>
+      </div>
+      <div style="overflow-x:auto"><div id="calc-groups"></div></div>
     </div>
     <div class="card">
       <div class="card-title">Takaran &amp; Urutan Pencampuran</div>
@@ -938,13 +955,26 @@
       <div><label class="fld">Satuan</label><select id="pr-unit"><option>ml</option><option>g</option></select></div>
       <div><label class="fld">IRAC/FRAC</label><input id="pr-group" placeholder="-"></div>
     </div>
-    <div class="grid-2" style="margin-bottom:10px">
+    <div class="grid-2" style="margin-bottom:8px">
       <div><label class="fld">PHI (Hari)</label><input type="number" id="pr-phi" value="0" min="0"></div>
       <div><label class="fld">Catatan Singkat</label><input id="pr-note" placeholder="Sesuai label kemasan"></div>
     </div>
+    <div style="margin-bottom:10px"><label class="fld">Deskripsi / Kegunaan</label><textarea id="pr-desc" rows="3" placeholder="Jelaskan kandungan, kegunaan, sasaran, dan cara pakainya"></textarea></div>
     <div class="grid-2">
       <button class="btn btn-primary" id="pr-save" onclick="saveProduct()">Tambahkan ke Katalog</button>
       <button class="btn btn-outline" id="pr-delete" style="display:none;color:var(--red)" onclick="deleteProductFromForm()">🗑 Hapus Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL ITEM TAKAR -->
+<div class="modal" id="modal-product-detail" onclick="if(event.target===this)closeModal('modal-product-detail')">
+  <div class="sheet">
+    <div class="card-title"><span id="pd-title">Detail Item</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-product-detail')">Tutup</button></div>
+    <div id="pd-body"></div>
+    <div class="grid-2" style="margin-top:10px">
+      <button class="btn btn-soft" id="pd-edit">✎ Edit Item</button>
+      <button class="btn btn-primary" id="pd-toggle">Pilih untuk Takaran</button>
     </div>
   </div>
 </div>
@@ -2538,8 +2568,9 @@ function renderCalc() {
   document.getElementById('calc-items').innerHTML = Object.keys(labels).map(g => {
     const list = db.products.filter(p => p.type === g); if (!list.length) return '';
     return `<div class="muted" style="font-weight:700;margin:8px 0 4px">${labels[g]}</div><div class="row-wrap">${list.map(p =>
-      `<span class="chip-wrap"><button class="chip ${ui.calcSelected.includes(p.id) ? 'active' : ''}" onclick="toggleCalcItem('${p.id}')">${esc(p.name)} <span style="opacity:.75">(${p.dosePerLiter}${p.unit}/L)</span></button><button class="chip-act" title="Edit ${esc(p.name)}" onclick="openProductForm('${p.id}')">✎</button><button class="chip-act del" title="Hapus ${esc(p.name)}" onclick="deleteProduct('${p.id}')">🗑</button></span>`).join('')}</div>`;
+      `<span class="chip-wrap"><button class="chip ${ui.calcSelected.includes(p.id) ? 'active' : ''}" onclick="toggleCalcItem('${p.id}')">${esc(p.name)} <span style="opacity:.75">(${p.dosePerLiter}${p.unit}/L)</span></button><button class="chip-act" title="Deskripsi ${esc(p.name)}" onclick="openProductDetail('${p.id}')">ℹ️</button><button class="chip-act" title="Edit ${esc(p.name)}" onclick="openProductForm('${p.id}')">✎</button><button class="chip-act del" title="Hapus ${esc(p.name)}" onclick="deleteProduct('${p.id}')">🗑</button></span>`).join('')}</div>`;
   }).join('');
+  kcRenderGroups();
   renderCalcResult();
 }
 function renderCalcResult() {
@@ -2599,6 +2630,82 @@ function renderCalcResult() {
 function setCalcMode(m) { ui.calcMode = m; renderCalc(); }
 function toggleCalcItem(id) { ui.calcSelected = ui.calcSelected.includes(id) ? ui.calcSelected.filter(x => x !== id) : [...ui.calcSelected, id]; renderCalc(); }
 function updateCalcInput(k, v) { ui[k] = Number(v) || 0; renderCalcResult(); }
+
+const KC_PRODUCT_DESC = {
+  pp1: 'Pupuk majemuk N-P-K seimbang 16-16-16. Kegunaan: pupuk dasar dan susulan fase vegetatif untuk daun, batang, dan cabang. Umumnya dikocor; semprot daun hanya dosis rendah karena berisiko daun terbakar. Jangan dicampur pekat dengan CaNO3.',
+  pp2: 'Kalium nitrat dengan nitrogen amonium, K tinggi. Kegunaan: fase awal sampai percabangan, menguatkan batang dan mendorong tunas/cabang produktif. Cocok kocor maupun semprot dosis label.',
+  pp3: 'Kalium nitrat murni tanpa amonium. Kegunaan: fase pembungaan dan pembesaran buah, membantu bunga tidak rontok, buah lebih padat dan berwarna. Cocok semprot daun dan kocor generatif.',
+  pp4: 'Mono kalium fosfat, P dan K tinggi tanpa nitrogen. Kegunaan: merangsang pembungaan, pembentukan buah, dan pematangan. Jangan dicampur CaNO3/kalsium karena mengendap.',
+  pp5: 'Kalsium nitrat: kalsium + nitrogen nitrat. Kegunaan: menguatkan dinding sel, mencegah busuk ujung buah (blossom end rot) dan daun muda keriting karena kurang Ca. Jangan dicampur MKP/NPK fosfat-sulfat pekat; beri jeda aplikasi.',
+  pp6: 'Asam humat dari bahan organik terurai. Kegunaan: pembenah tanah, mengikat hara agar tidak mudah tercuci, merangsang akar dan aktivitas mikroba. Paling baik dikocor ke perakaran.',
+  pp7: 'Unsur mikro Fe, Zn, Mn, Cu, B dalam satu produk. Kegunaan: mencegah daun menguning antar tulang daun, pucuk kerdil, dan bunga rontok akibat kekurangan mikro. Dosis kecil saja, kelebihan bisa meracuni daun.',
+  or1: 'Asam amino dari ikan dan kedelai. Kegunaan: memacu tunas vegetatif, pemulihan tanaman stres/pindah tanam, dan kualitas buah. Semprot sore hari atau kocor; jangan dicampur fungisida tembaga.',
+  or2: 'POC kalium dari sabut kelapa dan pisang. Kegunaan: memperkuat pembungaan, bobot, dan warna buah pada fase generatif. Utamanya dikocor berkala.',
+  or3: 'Agens hayati jamur Trichoderma hidup. Kegunaan: menekan jamur tanah penyebab layu fusarium dan busuk akar, membantu perakaran. Dikocor sore; jangan dicampur fungisida kimia/tembaga dan beri jeda ±5 hari.',
+  in1: 'Insektisida/akarisida abamectin grup IRAC 6, bekerja pada saluran klorida saraf hama. Kegunaan: thrips dan tungau, juga ulat kecil. Semprot merata terutama bawah daun dan pucuk; rotasikan dengan grup lain, jangan berturut-turut.',
+  in2: 'Insektisida sistemik imidacloprid grup IRAC 4A (neonikotinoid), bekerja pada reseptor saraf nikotinik. Kegunaan: kutu kebul, kutu daun, dan hama pengisap; juga membantu menekan vektor virus kuning. Hati-hati terhadap lebah, semprot sore.',
+  in3: 'Insektisida spinetoram grup IRAC 5 (spinosyn), bekerja pada reseptor saraf nikotinik titik berbeda dari 4A. Kegunaan: thrips dan ulat. PHI relatif singkat; tetap rotasikan grup.',
+  in4: 'Insektisida diafentiuron grup IRAC 12A, penghambat energi mitokondria hama. Kegunaan: kutu kebul dan tungau, termasuk yang mulai kebal grup lain. Bekerja lebih lambat, nilai hasil 2-3 hari.',
+  in5: 'Insektisida klorantraniliprol grup IRAC 28 (diamida), bekerja pada otot hama lewat reseptor rianodin. Kegunaan: ulat grayak dan ulat buah; hama berhenti makan cepat walau matinya menyusul.',
+  fn1: 'Fungisida kontak mankozeb grup FRAC M03, bekerja multi-site di permukaan daun/buah. Kegunaan: pencegahan patek/antraknosa dan bercak daun. Harus melapisi permukaan merata dan diulang setelah hujan lebat; risiko resistensi rendah.',
+  fn2: 'Fungisida/bakterisida tembaga hidroksida grup FRAC M01, multi-site. Kegunaan: penyakit bakteri dan jamur, terutama musim hujan. Jangan dicampur agens hayati/POC mikroba; hindari semprot saat bunga mekar penuh dan panas terik.',
+  fn3: 'Fungisida sistemik azoksistrobin grup FRAC 11 (QoI/strobilurin), menghambat respirasi jamur. Kegunaan: pencegahan dan kuratif awal patek serta bercak daun. Grup 11 rawan resistensi, wajib rotasi dan jangan dipakai beruntun.',
+  fn4: 'Fungisida sistemik difenokonazol grup FRAC 3 (triazol/DMI), menghambat pembentukan dinding sel jamur. Kegunaan: patek dan bercak daun yang sudah muncul. Rotasikan dengan M03/M01/11.',
+  fn5: 'Fungisida sistemik dimetomorf grup FRAC 40 (CAA), menghambat pembentukan dinding sel jamur oomycetes. Kegunaan: busuk daun/batang phytophthora dan embun bulu. Paling baik preventif sebelum serangan meluas.',
+  pr1: 'Perekat-perata non-ionik. Kegunaan: membuat semprotan menyebar dan menempel di daun berlapis lilin cabai, mengurangi tercuci hujan. Selalu dimasukkan paling akhir setelah semua bahan larut.'
+};
+const KC_GROUPS = [
+  ['IRAC 3A','Piretroid — saluran natrium saraf','Sipermetrin, deltametrin, lambda-sihalotrin','Ulat, thrips, kutu daun','Kontak cepat; hati-hati memicu ledakan tungau, rotasikan.'],
+  ['IRAC 4A','Neonikotinoid — reseptor nikotinik','Imidacloprid, tiametoksam, asetamiprid','Kutu kebul, kutu daun, wereng','Sistemik; jangan beruntun, lindungi lebah.'],
+  ['IRAC 5','Spinosyn — reseptor nikotinik titik lain','Spinetoram, spinosad','Thrips, ulat','PHI singkat; rotasikan dengan 6/28.'],
+  ['IRAC 6','Avermektin — saluran klorida saraf','Abamectin, emamectin benzoat','Thrips, tungau, ulat','Semprot bawah daun; jangan beruntun.'],
+  ['IRAC 12A','Penghambat ATP mitokondria','Diafentiuron','Kutu kebul, tungau','Kerja lambat 2-3 hari; bagus pemutus resistensi.'],
+  ['IRAC 22A','Pemblokir saluran natrium','Indoksakarb','Ulat grayak, ulat buah','Hama berhenti makan cepat.'],
+  ['IRAC 28','Diamida — reseptor rianodin otot','Klorantraniliprol, flubendiamida','Ulat grayak, ulat buah','Sistemik daun; jangan beruntun.'],
+  ['IRAC 29','Modulator organ kordotonal','Flonikamid','Kutu daun, kutu kebul, thrips','Hama berhenti mengisap; ramah musuh alami.'],
+  ['FRAC M01','Tembaga multi-site','Tembaga hidroksida, tembaga oksiklorida','Bakteri, jamur musim hujan','Kontak; jangan campur hayati/POC mikroba.'],
+  ['FRAC M03','Ditio-karbamat multi-site','Mankozeb, propineb','Patek, bercak daun (preventif)','Kontak, risiko resistensi rendah; ulang setelah hujan.'],
+  ['FRAC 3','Triazol/DMI — dinding sel jamur','Difenokonazol, tebukonazol, heksakonazol','Patek, bercak daun','Sistemik kuratif awal; rotasikan.'],
+  ['FRAC 7','SDHI — respirasi jamur kompleks II','Boskalid, fluopiram','Bercak, busuk buah','Sistemik; jangan beruntun dengan grup 7 lain.'],
+  ['FRAC 11','QoI/strobilurin — respirasi kompleks III','Azoksistrobin, piraklostrobin, trifloksistrobin','Patek, bercak daun','Rawan resistensi; wajib rotasi M03/M01/3.'],
+  ['FRAC 40','CAA — dinding sel oomycetes','Dimetomorf, mandipropamid','Phytophthora, embun bulu','Preventif sebelum meluas; rotasikan.']
+];
+let kcGroupMode = 'all';
+function kcGroupFilter(m) {
+  kcGroupMode = m;
+  ['all','irac','frac'].forEach(k => document.getElementById('grp-' + k).classList.toggle('active', k === m.toLowerCase()));
+  kcRenderGroups();
+}
+function kcRenderGroups() {
+  const el = document.getElementById('calc-groups'); if (!el) return;
+  const mine = new Set(db.products.map(p => (p.groupCode || '').toUpperCase().trim()));
+  const rows = KC_GROUPS.filter(g => kcGroupMode === 'all' || g[0].startsWith(kcGroupMode));
+  el.innerHTML = `<table class="grp-table"><thead><tr><th>Grup</th><th>Golongan / Cara Kerja</th><th>Contoh Bahan Aktif</th><th>Sasaran</th><th>Aturan Rotasi</th></tr></thead><tbody>${
+    rows.map(g => `<tr class="${mine.has(g[0]) ? 'grp-mine' : ''}"><td class="grp-code">${g[0]}${mine.has(g[0]) ? ' ●' : ''}</td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td><td>${g[4]}</td></tr>`).join('')
+  }</tbody></table><div class="muted" style="margin-top:6px">● = grup ada di katalog Takar Bos. Selalu cek grup dan PHI pada label kemasan produk yang dipakai.</div>`;
+}
+function openProductDetail(id) {
+  const p = db.products.find(x => x.id === id); if (!p) return;
+  const labels = { pupuk: 'Pupuk', organik: 'Organik/POC', insektisida: 'Insektisida', fungisida: 'Fungisida', perekat: 'Perekat' };
+  const desc = p.desc || KC_PRODUCT_DESC[p.id] || p.note || 'Belum ada deskripsi. Ketuk Edit Item untuk menambahkan penjelasan dan kegunaannya.';
+  document.getElementById('pd-title').textContent = p.name;
+  document.getElementById('pd-body').innerHTML = `
+    <div class="row-wrap" style="margin-bottom:8px">
+      <span class="badge">${labels[p.type] || p.type}</span>
+      <span class="badge gold">Formulasi ${esc(p.formulation)}</span>
+      <span class="badge">Dosis ${p.dosePerLiter} ${p.unit}/L</span>
+      ${p.groupCode && p.groupCode !== '-' ? `<span class="badge gold">${esc(p.groupCode)}</span>` : ''}
+      ${p.phiDays ? `<span class="badge red">PHI ${p.phiDays} hari</span>` : ''}
+    </div>
+    <div class="desc-box">${esc(desc)}</div>
+    ${p.note ? `<div class="muted" style="margin-top:8px">Catatan: ${esc(p.note)}</div>` : ''}
+    <div class="muted" style="margin-top:6px">Patokan awal — selalu verifikasi dosis, sasaran, dan PHI pada label kemasan resmi.</div>`;
+  document.getElementById('pd-edit').onclick = () => { closeModal('modal-product-detail'); openProductForm(p.id); };
+  const tgl = document.getElementById('pd-toggle');
+  tgl.textContent = ui.calcSelected.includes(p.id) ? 'Batalkan dari Takaran' : 'Pilih untuk Takaran';
+  tgl.onclick = () => { toggleCalcItem(p.id); openProductDetail(p.id); };
+  openModal('modal-product-detail');
+}
 function openProductForm(id) {
   const p = id ? db.products.find(x => x.id === id) : null;
   document.getElementById('pr-id').value = p ? p.id : '';
@@ -2613,6 +2720,7 @@ function openProductForm(id) {
   document.getElementById('pr-group').value = p ? (p.groupCode || '-') : '-';
   document.getElementById('pr-phi').value = p ? (p.phiDays || 0) : 0;
   document.getElementById('pr-note').value = p ? (p.note || '') : '';
+  document.getElementById('pr-desc').value = p ? (p.desc || KC_PRODUCT_DESC[p.id] || '') : '';
   openModal('modal-product');
 }
 function saveProduct() {
@@ -2623,7 +2731,8 @@ function saveProduct() {
     unit: document.getElementById('pr-unit').value,
     groupCode: document.getElementById('pr-group').value.trim() || '-',
     phiDays: Math.max(0, Number(document.getElementById('pr-phi').value) || 0),
-    note: document.getElementById('pr-note').value.trim() };
+    note: document.getElementById('pr-note').value.trim(),
+    desc: document.getElementById('pr-desc').value.trim() };
   const id = document.getElementById('pr-id').value;
   if (id) {
     const p = db.products.find(x => x.id === id);
@@ -2661,7 +2770,7 @@ async function kcCalcAi() {
     ? `Semprot daun, tangki ${tankL} L, ${ui.calcTankCount || 1} tangki`
     : `Kocor akar, populasi ${ui.calcPop || pl.population} pohon, ${ui.calcMlPlant || 200} ml per pohon, tangki acuan ${tankL} L`;
   const itemTxt = chosen.length
-    ? chosen.map(p => `- id=${p.id} | ${p.name} | kategori ${p.type} | formulasi ${p.formulation} | dosis katalog ${p.dosePerLiter} ${p.unit}/L | ${p.groupCode || '-'} | PHI ${p.phiDays || 0} hari | catatan: ${p.note || '-'}`).join('\n')
+    ? chosen.map(p => `- id=${p.id} | ${p.name} | kategori ${p.type} | formulasi ${p.formulation} | dosis katalog ${p.dosePerLiter} ${p.unit}/L | ${p.groupCode || '-'} | PHI ${p.phiDays || 0} hari | catatan: ${p.note || '-'} | kegunaan: ${p.desc || KC_PRODUCT_DESC[p.id] || '-'}`).join('\n')
     : '(belum ada item dipilih; rekomendasikan pilihan dari katalog umum pupuk/pestisida cabai)';
   const prompt = `Rekomendasikan takaran dan campuran untuk aplikasi hari ini.
 
