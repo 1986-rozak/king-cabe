@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="King cabe">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>King cabe v1.6 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
+<title>King cabe v1.7 — Asisten Budidaya Cabai (Full AI + Cuaca)</title>
 <style>
   :root {
     --bg: #F4F6F2; --card: #FFFFFF; --surface: #F8FAF8; --item-bg: #FCFDFC;
@@ -532,6 +532,16 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
+
+  .chip-wrap{display:inline-flex;align-items:stretch;gap:0}
+  .chip-wrap .chip{border-radius:999px 0 0 999px}
+  .chip-act{border:1px solid var(--border);border-left:none;background:var(--surface);color:var(--muted);
+    padding:0 8px;cursor:pointer;font-size:12px;transition:background .2s var(--kc-ease),color .2s}
+  .chip-act:last-child{border-radius:0 999px 999px 0}
+  .chip-act:hover{background:var(--green-soft,#e6f4ea);color:var(--green-dark,#14532d)}
+  .chip-act.del:hover{background:#fee2e2;color:#b91c1c}
+  .ai-out{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;padding:13px;margin-top:10px;max-height:520px;overflow:auto}
 </style>
 </head>
 <body>
@@ -541,7 +551,7 @@
     <div class="brand-logo">🌶️</div>
     <div>
       <h1>King cabe</h1>
-      <small>v1.6 • Full AI + Cuaca</small>
+      <small>v1.7 • Full AI + Cuaca</small>
     </div>
   </div>
   <div class="top-actions">
@@ -564,12 +574,21 @@
       <div class="grid-2" id="calc-params"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span>Pilih Pupuk / Pestisida</span><button class="btn btn-soft btn-sm" onclick="openModal('modal-product')">+ Item</button></div>
+      <div class="card-title"><span>Pilih Pupuk / Pestisida</span><button class="btn btn-soft btn-sm" onclick="openProductForm()">+ Item</button></div>
       <div id="calc-items"></div>
     </div>
     <div class="card">
       <div class="card-title">Takaran &amp; Urutan Pencampuran</div>
       <div id="calc-result"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🤖 Rekomendasi Gemini</span><span class="badge gold" id="calc-ai-hst">HST lahan aktif</span></div>
+      <div class="muted" style="margin-bottom:8px">Gemini membaca lahan terpilih, umur HST, fase tanam, mode semprot/kocor, dan item yang Bos pilih, lalu memberi rekomendasi takaran, campuran yang aman, dan urutan pencampurannya.</div>
+      <div class="grid-2">
+        <button class="btn btn-primary" id="btn-calc-ai" onclick="kcCalcAi()">✨ Minta rekomendasi takaran</button>
+        <button class="btn btn-outline" onclick="kcCalcAiApply()" id="btn-calc-ai-apply" style="display:none">✔ Terapkan takaran AI</button>
+      </div>
+      <div id="calc-ai-out"></div>
     </div>
   </section>
   <section id="view-poc" class="view"></section>
@@ -908,8 +927,8 @@
 <!-- MODAL: TAMBAH PRODUK -->
 <div class="modal" id="modal-product" onclick="if(event.target===this)closeModal('modal-product')">
   <div class="sheet">
-    <div class="card-title"><span>Tambah Pupuk / Pestisida Custom</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-product')">Tutup</button></div>
-    <div style="margin-bottom:8px"><label class="fld">Nama Produk</label><input id="pr-name" placeholder="Contoh: Kalsium Boron Cair"></div>
+    <div class="card-title"><span id="pr-title">Tambah Pupuk / Pestisida</span><button class="btn btn-outline btn-sm" onclick="closeModal('modal-product')">Tutup</button></div>
+    <input type="hidden" id="pr-id"><div style="margin-bottom:8px"><label class="fld">Nama Produk</label><input id="pr-name" placeholder="Contoh: Kalsium Boron Cair"></div>
     <div class="grid-2" style="margin-bottom:8px">
       <div><label class="fld">Kategori</label><select id="pr-type"><option value="pupuk">Pupuk</option><option value="organik">Organik/POC</option><option value="insektisida">Insektisida</option><option value="fungisida">Fungisida</option><option value="perekat">Perekat</option></select></div>
       <div><label class="fld">Formulasi (Urutan Mix)</label><select id="pr-form"><option>WP</option><option>WDG</option><option>SP</option><option>SC</option><option>SL</option><option>EC</option><option>CAIR</option><option>PEREKAT</option></select></div>
@@ -923,7 +942,10 @@
       <div><label class="fld">PHI (Hari)</label><input type="number" id="pr-phi" value="0" min="0"></div>
       <div><label class="fld">Catatan Singkat</label><input id="pr-note" placeholder="Sesuai label kemasan"></div>
     </div>
-    <button class="btn btn-primary btn-block" onclick="addCustomProduct()">Tambahkan ke Katalog</button>
+    <div class="grid-2">
+      <button class="btn btn-primary" id="pr-save" onclick="saveProduct()">Tambahkan ke Katalog</button>
+      <button class="btn btn-outline" id="pr-delete" style="display:none;color:var(--red)" onclick="deleteProductFromForm()">🗑 Hapus Item</button>
+    </div>
   </div>
 </div>
 
@@ -2501,6 +2523,10 @@ function toggleSopTask(tid) {
 /* ====== KALKULATOR ====== */
 const MIX_ORDER = { WP: 1, WDG: 1, SP: 1, SC: 2, SL: 3, EC: 4, CAIR: 5, PEREKAT: 6 };
 function renderCalc() {
+  try { const _pl = activePlot(), _hst = diffDays(_pl.startDate), _ph = getPhaseForHst(_hst);
+    const _b = document.getElementById('calc-ai-hst');
+    if (_b) _b.textContent = `${_pl.name} • ${_hst >= 0 ? _hst + ' HST' : _hst + ' HBT'} • ${_ph ? _ph.name : ''}`;
+  } catch (e) {}
   document.getElementById('mode-semprot').classList.toggle('active', ui.calcMode === 'semprot');
   document.getElementById('mode-kocor').classList.toggle('active', ui.calcMode === 'kocor');
   document.getElementById('calc-params').innerHTML = ui.calcMode === 'semprot'
@@ -2512,7 +2538,7 @@ function renderCalc() {
   document.getElementById('calc-items').innerHTML = Object.keys(labels).map(g => {
     const list = db.products.filter(p => p.type === g); if (!list.length) return '';
     return `<div class="muted" style="font-weight:700;margin:8px 0 4px">${labels[g]}</div><div class="row-wrap">${list.map(p =>
-      `<button class="chip ${ui.calcSelected.includes(p.id) ? 'active' : ''}" onclick="toggleCalcItem('${p.id}')">${esc(p.name)} <span style="opacity:.75">(${p.dosePerLiter}${p.unit}/L)</span></button>`).join('')}</div>`;
+      `<span class="chip-wrap"><button class="chip ${ui.calcSelected.includes(p.id) ? 'active' : ''}" onclick="toggleCalcItem('${p.id}')">${esc(p.name)} <span style="opacity:.75">(${p.dosePerLiter}${p.unit}/L)</span></button><button class="chip-act" title="Edit ${esc(p.name)}" onclick="openProductForm('${p.id}')">✎</button><button class="chip-act del" title="Hapus ${esc(p.name)}" onclick="deleteProduct('${p.id}')">🗑</button></span>`).join('')}</div>`;
   }).join('');
   renderCalcResult();
 }
@@ -2573,12 +2599,118 @@ function renderCalcResult() {
 function setCalcMode(m) { ui.calcMode = m; renderCalc(); }
 function toggleCalcItem(id) { ui.calcSelected = ui.calcSelected.includes(id) ? ui.calcSelected.filter(x => x !== id) : [...ui.calcSelected, id]; renderCalc(); }
 function updateCalcInput(k, v) { ui[k] = Number(v) || 0; renderCalcResult(); }
-function addCustomProduct() {
+function openProductForm(id) {
+  const p = id ? db.products.find(x => x.id === id) : null;
+  document.getElementById('pr-id').value = p ? p.id : '';
+  document.getElementById('pr-title').textContent = p ? 'Edit Pupuk / Pestisida' : 'Tambah Pupuk / Pestisida';
+  document.getElementById('pr-save').textContent = p ? '💾 Simpan Perubahan' : 'Tambahkan ke Katalog';
+  document.getElementById('pr-delete').style.display = p ? '' : 'none';
+  document.getElementById('pr-name').value = p ? p.name : '';
+  document.getElementById('pr-type').value = p ? p.type : 'pupuk';
+  document.getElementById('pr-form').value = p ? p.formulation : 'WP';
+  document.getElementById('pr-dose').value = p ? p.dosePerLiter : 1;
+  document.getElementById('pr-unit').value = p ? p.unit : 'ml';
+  document.getElementById('pr-group').value = p ? (p.groupCode || '-') : '-';
+  document.getElementById('pr-phi').value = p ? (p.phiDays || 0) : 0;
+  document.getElementById('pr-note').value = p ? (p.note || '') : '';
+  openModal('modal-product');
+}
+function saveProduct() {
   const name = document.getElementById('pr-name').value.trim();
   if (!name) return showToast('Nama produk wajib diisi');
-  const p = { id: uid('pr'), name, type: document.getElementById('pr-type').value, formulation: document.getElementById('pr-form').value, dosePerLiter: Math.max(0.05, Number(document.getElementById('pr-dose').value) || 1), unit: document.getElementById('pr-unit').value, groupCode: document.getElementById('pr-group').value.trim() || '-', phiDays: Math.max(0, Number(document.getElementById('pr-phi').value) || 0), note: document.getElementById('pr-note').value.trim() };
-  db.products.push(p); ui.calcSelected.push(p.id); saveDB(); document.getElementById('pr-name').value = '';
-  closeModal('modal-product'); showToast('Produk ditambahkan'); renderCalc();
+  const data = { name, type: document.getElementById('pr-type').value, formulation: document.getElementById('pr-form').value,
+    dosePerLiter: Math.max(0.01, Number(document.getElementById('pr-dose').value) || 1),
+    unit: document.getElementById('pr-unit').value,
+    groupCode: document.getElementById('pr-group').value.trim() || '-',
+    phiDays: Math.max(0, Number(document.getElementById('pr-phi').value) || 0),
+    note: document.getElementById('pr-note').value.trim() };
+  const id = document.getElementById('pr-id').value;
+  if (id) {
+    const p = db.products.find(x => x.id === id);
+    if (!p) return showToast('Item tidak ditemukan');
+    Object.assign(p, data);
+    showToast('Item diperbarui: ' + name);
+  } else {
+    const p = { id: uid('pr'), ...data };
+    db.products.push(p);
+    if (!ui.calcSelected.includes(p.id)) ui.calcSelected.push(p.id);
+    showToast('Item ditambahkan: ' + name);
+  }
+  saveDB(); closeModal('modal-product'); renderCalc();
+}
+function deleteProduct(id) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm('Hapus item "' + p.name + '" dari katalog Takar?')) return;
+  db.products = db.products.filter(x => x.id !== id);
+  ui.calcSelected = ui.calcSelected.filter(x => x !== id);
+  saveDB(); renderCalc(); showToast('Item dihapus: ' + p.name);
+}
+function deleteProductFromForm() {
+  const id = document.getElementById('pr-id').value;
+  closeModal('modal-product');
+  if (id) deleteProduct(id);
+}
+let kcCalcAiDoses = [];
+async function kcCalcAi() {
+  const btn = document.getElementById('btn-calc-ai'), out = document.getElementById('calc-ai-out');
+  const pl = activePlot(), hst = diffDays(pl.startDate), phase = getPhaseForHst(hst);
+  const chosen = db.products.filter(p => ui.calcSelected.includes(p.id));
+  const tankL = Math.max(1, Number(ui.calcTankL) || db.settings.defaultTankL);
+  const modeTxt = ui.calcMode === 'semprot'
+    ? `Semprot daun, tangki ${tankL} L, ${ui.calcTankCount || 1} tangki`
+    : `Kocor akar, populasi ${ui.calcPop || pl.population} pohon, ${ui.calcMlPlant || 200} ml per pohon, tangki acuan ${tankL} L`;
+  const itemTxt = chosen.length
+    ? chosen.map(p => `- id=${p.id} | ${p.name} | kategori ${p.type} | formulasi ${p.formulation} | dosis katalog ${p.dosePerLiter} ${p.unit}/L | ${p.groupCode || '-'} | PHI ${p.phiDays || 0} hari | catatan: ${p.note || '-'}`).join('\n')
+    : '(belum ada item dipilih; rekomendasikan pilihan dari katalog umum pupuk/pestisida cabai)';
+  const prompt = `Rekomendasikan takaran dan campuran untuk aplikasi hari ini.
+
+Lahan terpilih: ${pl.name}, varietas ${pl.variety}, sistem ${pl.system}, populasi ${pl.population} pohon.
+Umur tanaman: ${hst} HST, fase ${phase ? phase.name + ' (' + phase.hstMin + '-' + phase.hstMax + ' HST), fokus hara ' + phase.hara : 'tidak diketahui'}.
+Mode aplikasi: ${modeTxt}.
+Item yang dipilih Bos:
+${itemTxt}
+
+Jawab Bahasa Indonesia ringkas dengan bagian persis:
+1. KESIMPULAN — campuran ini cocok atau tidak untuk HST dan fase ini, dan alasannya.
+2. TAKARAN REKOMENDASI — per item: dosis per liter, per tangki ${tankL} L, dan total kebutuhan. Sesuaikan dengan HST; bila dosis katalog terlalu tinggi/rendah untuk umur ini, sebutkan angka penggantinya.
+3. URUTAN PENCAMPURAN — nomor urut masuk tangki dan cara melarutkannya, termasuk perekat paling akhir bila ada.
+4. YANG TIDAK BOLEH DICAMPUR — pasangan berbahaya/endapan/hayati dan jeda aplikasi yang aman.
+5. WAKTU & KEAMANAN — jam aplikasi, interval ulang, PHI sebelum panen, tanda tanaman stres yang harus diwaspadai.
+Di baris paling akhir, tulis format mesin persis satu baris per item terpilih dengan dosis rekomendasi per liter:
+MESIN|id_item|dosis_per_liter
+Contoh: MESIN|in1|0.5
+Jangan mengarang dosis label merek tertentu; bila ragu, pakai dosis katalog dan ingatkan cek label kemasan.`;
+  btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '⏳ Gemini berpikir…';
+  out.innerHTML = '<div class="ai-out">Gemini membaca HST, fase, dan item pilihan Bos…</div>';
+  try {
+    const r = await callGeminiAPI(prompt, null, { plain: true,
+      system: 'Kamu adalah agronom cabai Indonesia yang hati-hati. Beri rekomendasi takaran pupuk/pestisida berdasarkan umur HST, fase tanam, mode aplikasi, dan item yang dipilih pengguna. Utamakan keamanan tanaman dan manusia, kompatibilitas campuran, urutan pencampuran formulasi, rotasi IRAC/FRAC, dan PHI. Jawab hanya soal takaran/campuran yang ditanyakan, Bahasa Indonesia, terstruktur, tanpa membahas topik lain.' });
+    const lines = r.text.split('\n');
+    kcCalcAiDoses = [];
+    const clean = lines.filter(l => {
+      const m = l.trim().match(/^MESIN\|([^|]+)\|([\d.,]+)$/);
+      if (m) { kcCalcAiDoses.push({ id: m[1].trim(), dose: parseFloat(m[2].replace(',', '.')) }); return false; }
+      return true;
+    }).join('\n').trim();
+    out.innerHTML = `<div class="ai-out">${esc(clean)}</div>
+      <div class="muted" style="margin-top:6px">Rekomendasi AI untuk ${esc(pl.name)} • ${hst} HST • fase ${esc(phase ? phase.name : '-')} • ${ui.calcMode === 'semprot' ? 'semprot daun' : 'kocor akar'}. Selalu verifikasi dosis &amp; PHI pada label kemasan resmi.</div>`;
+    document.getElementById('btn-calc-ai-apply').style.display = kcCalcAiDoses.length ? '' : 'none';
+  } catch (e) {
+    out.innerHTML = `<div class="alert danger" style="margin-top:10px">Gagal minta rekomendasi: ${esc(e.message || String(e))}</div>`;
+  }
+  btn.disabled = false; btn.innerHTML = old;
+}
+function kcCalcAiApply() {
+  if (!kcCalcAiDoses.length) return showToast('Belum ada takaran AI yang bisa diterapkan');
+  let n = 0;
+  kcCalcAiDoses.forEach(d => {
+    const p = db.products.find(x => x.id === d.id);
+    if (p && d.dose > 0) { p.dosePerLiter = d.dose; n++; }
+  });
+  if (!n) return showToast('Item rekomendasi tidak ditemukan di katalog');
+  saveDB(); renderCalc();
+  showToast('Takaran AI diterapkan ke ' + n + ' item');
 }
 
 /* ====== LAB POC ====== */
@@ -3276,7 +3408,7 @@ async function callGeminiAPI(text, imgUrl, options = {}) {
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl.signal,
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: options.plain ? 'Kamu adalah asisten informasi harga komoditas pertanian Indonesia. Jawab hanya soal harga yang ditanyakan, singkat dan jelas dalam Bahasa Indonesia. Jangan membahas budidaya, hama, penyakit, cuaca, atau kondisi kebun.' : buildFarmContextPrompt() }] },
+        system_instruction: { parts: [{ text: options.system ? options.system : options.plain ? 'Kamu adalah asisten informasi harga komoditas pertanian Indonesia. Jawab hanya soal harga yang ditanyakan, singkat dan jelas dalam Bahasa Indonesia. Jangan membahas budidaya, hama, penyakit, cuaca, atau kondisi kebun.' : buildFarmContextPrompt() }] },
         contents: options.plain ? [{ role: 'user', parts: [{ text }] }] : buildGeminiContents(text, imgUrl, options.excludeIds || []),
         generationConfig: genCfg
       })
